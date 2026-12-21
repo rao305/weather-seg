@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=69.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "weather-seg"
+version = "0.1.0"
+description = "Weather-hardened drivable-area semantic segmentation and latency-vs-robustness benchmark"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26,<3.0",
+    "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6.0",
+]
+augment = [
+    "albumentations>=1.4.0,<3.0",
+    "opencv-python-headless>=4.9.0",
+]
+train = [
+    "albumentations>=1.4.0,<3.0",
+    "opencv-python-headless>=4.9.0",
+    "torch>=2.3.0",
+    "torchvision>=0.18.0",
+    "transformers>=4.53.0",
+    "datasets>=2.20.0",
+    "huggingface_hub>=0.24.0",
+    "onnx>=1.16.0",
+    "onnxruntime>=1.18.0",
+    "onnxconverter-common>=1.14.0",
+    "pyyaml>=6.0",
+    "tqdm>=4.66.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

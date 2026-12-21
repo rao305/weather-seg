@@ -1,0 +1,37 @@
+# Local engineering guidelines (kept local-only)
+AGENTS.md
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Data, checkpoints, and run outputs
+data/
+artifacts/
+checkpoints/
+outputs/
+logs/
+*.onnx
+*.onnx.data
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

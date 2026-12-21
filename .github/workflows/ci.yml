@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Install dependencies
+        run: |
+          uv venv .venv --python 3.11
+          uv pip install --python .venv/bin/python --extra-index-url https://download.pytorch.org/whl/cpu             "torch>=2.3.0" "onnx>=1.16.0" "onnxruntime>=1.18.0" "onnxconverter-common>=1.14.0" "pyyaml>=6.0"
+          uv pip install --python .venv/bin/python -e ".[dev,augment]"
+
+      - name: Lint with ruff
+        run: |
+          .venv/bin/ruff check .
+          .venv/bin/ruff format --check .
+
+      - name: Run unit tests
+        run: |
+          .venv/bin/pytest
