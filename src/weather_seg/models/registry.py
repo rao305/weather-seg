@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -79,6 +80,71 @@ def count_parameters(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters())
 
 
+def build_eomt_patch_offsets(
+    batch_size: int,
+    height: int,
+    width: int,
+    device: torch.device | str | None = None,
+) -> list[torch.Tensor]:
+    """Build EoMT patch_offsets for a batch of equally sized windows.
+
+    Each 1024x1024 window is fed directly, so it is a single patch covering the whole
+    window along its long side. Offsets are ordered by batch index, one per image, which
+    matches how EoMT's semantic post-processing groups patches when batch_size > 1.
+    """
+    if batch_size <= 0:
+        raise ValueError(f"batch_size must be > 0, got {batch_size}")
+    long_side = max(int(height), int(width))
+    return [
+        torch.tensor([b_idx, 0, long_side], device=device, dtype=torch.long)
+        for b_idx in range(batch_size)
+    ]
+
+
+def extract_state_dict(checkpoint: Any) -> dict[str, torch.Tensor]:
+    """Return the tensor state dict from a raw or wrapped training checkpoint."""
+    if isinstance(checkpoint, dict):
+        for key in ("model_state_dict", "state_dict", "model"):
+            inner = checkpoint.get(key)
+            if (
+                isinstance(inner, dict)
+                and inner
+                and all(isinstance(v, torch.Tensor) for v in inner.values())
+            ):
+                return inner
+        if checkpoint and all(isinstance(v, torch.Tensor) for v in checkpoint.values()):
+            return checkpoint
+    raise ValueError("Checkpoint does not contain a tensor state dict")
+
+
+def load_checkpoint_into_wrapper(
+    wrapper: SegmentationModelWrapper,
+    checkpoint_path: str | Path,
+    map_location: str | torch.device = "cpu",
+) -> None:
+    """Load fine-tuned weights saved by the trainer into a loaded model wrapper.
+
+    Accepts the wrapper state dict written by train_b0_ablation (keys prefixed with
+    "model."), a bare inner-model state dict, or a dict wrapping either one.
+    """
+    checkpoint = torch.load(checkpoint_path, map_location=map_location, weights_only=True)
+    state = extract_state_dict(checkpoint)
+    wrapper_keys = set(wrapper.state_dict())
+    if set(state) <= wrapper_keys:
+        wrapper.load_state_dict(state, strict=True)
+        return
+    inner_keys = set(wrapper.model.state_dict())
+    if set(state) <= inner_keys:
+        wrapper.model.load_state_dict(state, strict=True)
+        return
+    missing = sorted(wrapper_keys - set(state))[:5]
+    unexpected = sorted(set(state) - wrapper_keys)[:5]
+    raise ValueError(
+        f"Checkpoint {checkpoint_path} does not match {wrapper.spec.key}; "
+        f"missing keys like {missing}, unexpected keys like {unexpected}"
+    )
+
+
 class SegmentationModelWrapper(nn.Module):
     """Unified semantic segmentation wrapper returning [B, 19, H, W] logits.
 
@@ -127,12 +193,12 @@ class SegmentationModelWrapper(nn.Module):
                 # patch_offsets, which the processor records during preprocessing. The
                 # 1024x1024 window is fed directly, so it is a single patch covering the
                 # whole window along its long side.
-                batch_size = pixel_values.shape[0]
-                long_side = max(target_h, target_w)
-                patch_offsets = [
-                    torch.tensor([b_idx, 0, long_side], device=pixel_values.device)
-                    for b_idx in range(batch_size)
-                ]
+                patch_offsets = build_eomt_patch_offsets(
+                    int(pixel_values.shape[0]),
+                    target_h,
+                    target_w,
+                    device=pixel_values.device,
+                )
                 outputs = self.model(pixel_values=pixel_values, patch_offsets=patch_offsets)
             else:
                 outputs = self.model(pixel_values=pixel_values)
