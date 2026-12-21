@@ -16,6 +16,8 @@ SHELL_SCRIPTS = [
     REPO_ROOT / "scripts" / "runpod" / "download_data.sh",
     REPO_ROOT / "scripts" / "runpod" / "run_day1_baselines.sh",
     REPO_ROOT / "scripts" / "runpod" / "run_day2_train_eval.sh",
+    REPO_ROOT / "scripts" / "runpod" / "run_day2_train.sh",
+    REPO_ROOT / "scripts" / "runpod" / "run_day2_eval.sh",
     REPO_ROOT / "scripts" / "runpod" / "run_day3_export_bench.sh",
 ]
 

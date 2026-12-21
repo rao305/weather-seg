@@ -67,3 +67,15 @@ Because `BDD100K-Period-Classification` val metadata has 0/1,000 ID overlap with
 | **G8 Export speed** | INT8 ONNX Runtime on CPU is faster (p50) than PyTorch FP32 on CPU for B0 at batch 1; FP16 ONNX Runtime on GPU is no slower than PyTorch FP32 on GPU. |
 | **G9 Honesty** | The README reports all seven models, clean, synthetic sweep, and BDD100K overall and slice results, and any gate that fails. |
 | **G10 Viewer** | The static viewer builds, loads with no backend, and shows the comparison slider, severity slider, ground-truth toggle, condition table, and failure gallery from committed static assets. |
+
+## 7. Evaluation Runtime Options (added 2026-12-21)
+
+These options change only how inference is executed, not the frozen protocol above. Batched windows are stitched in the same order as single-window inference, and unit tests check that both paths return the same averaged logits in FP32.
+
+- `scripts/eval.py --window-batch-size N` (default 4) runs up to N sliding windows per forward pass. If CUDA runs out of memory, the batch size is halved and the batch retried, down to 1.
+- `scripts/eval.py --amp {auto,bf16,fp16,none}` (default `auto`) uses bf16 autocast on CUDA GPUs that support bf16, fp16 on other CUDA GPUs, and full precision on CPU. Results JSON files record the AMP mode and window batch size used. Day 1 clean baselines were scored in FP32 one window at a time; re-scored models should use the same AMP setting across the lineup, and any difference from the Day 1 FP32 numbers should be reported.
+- `--max-samples`, `--sweep-max-images`, and `--subset-indices` evaluate a deterministic subset. The default is every image, which keeps the held-out sweep at 500 images x 5 conditions x 3 severities. Any subset used for reported numbers must be stated with the results.
+- `--sweep-conditions` and `--sweep-severities` score part of the sweep so long runs can be split into chunks.
+- `--skip-existing` exits without work when the output JSON already exists, so interrupted runs can be resumed.
+- `--checkpoint` loads fine-tuned A2/A3/A4 weights (`best.pt`) saved by `scripts/train.py`.
+- `--luminance-slices` reads the frozen BDD100K luminance slice file instead of recomputing slices.
