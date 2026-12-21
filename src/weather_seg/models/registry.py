@@ -122,7 +122,20 @@ class SegmentationModelWrapper(nn.Module):
             return logits
 
         if self.spec.family in {"mask2former", "eomt"}:
-            outputs = self.model(pixel_values=pixel_values)
+            if self.spec.family == "eomt":
+                # EoMT's semantic post-processing stitches patches back together using
+                # patch_offsets, which the processor records during preprocessing. The
+                # 1024x1024 window is fed directly, so it is a single patch covering the
+                # whole window along its long side.
+                batch_size = pixel_values.shape[0]
+                long_side = max(target_h, target_w)
+                patch_offsets = [
+                    torch.tensor([b_idx, 0, long_side], device=pixel_values.device)
+                    for b_idx in range(batch_size)
+                ]
+                outputs = self.model(pixel_values=pixel_values, patch_offsets=patch_offsets)
+            else:
+                outputs = self.model(pixel_values=pixel_values)
             if self.processor is None:
                 raise RuntimeError(
                     f"Model family '{self.spec.family}' requires an image processor for "

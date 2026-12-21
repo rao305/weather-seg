@@ -164,3 +164,25 @@ def test_acdc_optional_hook(tmp_path: Path) -> None:
     ds = ACDCDataset(acdc_dir=tmp_path, split="val")
     assert len(ds) == 1
     assert ds[0].meta["condition"] == "fog"
+
+
+def test_cityscapes_local_dir_loader_detects_decoded_train_id_masks(tmp_path: Path) -> None:
+    img_dir = tmp_path / "images" / "validation"
+    mask_dir = tmp_path / "masks" / "validation"
+    img_dir.mkdir(parents=True)
+    mask_dir.mkdir(parents=True)
+
+    img = np.full((16, 32, 3), 120, dtype=np.uint8)
+    train_mask = np.full((16, 32), ROAD_CLASS_ID, dtype=np.uint8)
+    train_mask[:4, :] = IGNORE_INDEX
+    train_mask[4:8, :] = 8  # vegetation
+
+    Image.fromarray(img).save(img_dir / "sample_0001.png")
+    Image.fromarray(train_mask, mode="L").save(mask_dir / "sample_0001.png")
+
+    ds = CityscapesDataset(root=tmp_path, split="validation")
+    assert ds.masks_are_train_ids is True
+    sample = ds[0]
+    assert sample.mask[0, 0] == IGNORE_INDEX
+    assert sample.mask[5, 5] == 8
+    assert sample.mask[12, 12] == ROAD_CLASS_ID
