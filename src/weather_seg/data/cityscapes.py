@@ -133,6 +133,23 @@ def split_train_dev_indices(
     return train_indices, dev_indices
 
 
+def _detect_train_id_masks(mask_paths: Sequence[Path], max_files: int = 64) -> bool:
+    """Detect masks already stored as trainIds (e.g. decoded by download_data.sh).
+
+    Raw Cityscapes labelId masks are RGB, or single-channel with labelIds above 18
+    (vegetation 21, sky 23, car 26, ...). Single-channel masks whose values all lie
+    in {0..18, 255} are treated as trainIds so they are not mapped a second time.
+    """
+    for mask_path in list(mask_paths)[:max_files]:
+        with Image.open(mask_path) as mk:
+            arr = np.asarray(mk)
+        if arr.ndim == 3:
+            return False
+        if np.any((arr > NUM_CLASSES - 1) & (arr != IGNORE_INDEX)):
+            return False
+    return True
+
+
 @dataclass(frozen=True)
 class SegmentationSample:
     """Single segmentation item returned by dataset loaders."""
@@ -152,13 +169,12 @@ class CityscapesDataset:
         split: str = "validation",
         hf_dataset: Any | None = None,
         indices: Sequence[int] | None = None,
-        masks_are_train_ids: bool = False,
+        masks_are_train_ids: bool | None = None,
         transform: Callable[[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]] | None = None,
     ) -> None:
         if root is None and hf_dataset is None:
             raise ValueError("Either root or hf_dataset must be provided")
         self.split = split
-        self.masks_are_train_ids = masks_are_train_ids
         self.transform = transform
         self._hf_dataset = hf_dataset
         self._pairs: list[tuple[str, Path, Path]] = []
@@ -186,8 +202,11 @@ class CityscapesDataset:
             if not pairs:
                 raise ValueError(f"No image/mask pairs found in {images_dir}")
             self._pairs = pairs
+            if masks_are_train_ids is None:
+                masks_are_train_ids = _detect_train_id_masks([m for _, _, m in pairs])
             total = len(pairs)
             self._indices = list(indices) if indices is not None else list(range(total))
+        self.masks_are_train_ids = bool(masks_are_train_ids)
 
     def __len__(self) -> int:
         return len(self._indices)

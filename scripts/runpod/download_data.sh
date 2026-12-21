@@ -87,8 +87,7 @@ for i in range(len(bdd_val)):
 slices = build_luminance_slices(luma_map, low_light_fraction=0.20)
 slices["portrait_ids"] = portrait_ids
 slices_path = data_root / "bdd100k_luminance_slices.json"
-slices_path.write_text(json.dumps(slices, indent=2) + "
-", encoding="utf-8")
+slices_path.write_text(json.dumps(slices, indent=2) + "\n", encoding="utf-8")
 print(
     f"BDD100K val: G1-validated {len(bdd_val)} samples "
     f"({slices['num_low_light']} low_light, {slices['num_daytime']} daytime, "
