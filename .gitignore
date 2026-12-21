@@ -17,12 +17,12 @@ venv/
 .coverage
 htmlcov/
 
-# Data, checkpoints, and run outputs
-data/
-artifacts/
-checkpoints/
-outputs/
-logs/
+# Data, checkpoints, and run outputs (root-anchored)
+/data/
+/artifacts/
+/checkpoints/
+/outputs/
+/logs/
 *.onnx
 *.onnx.data
 *.pt
