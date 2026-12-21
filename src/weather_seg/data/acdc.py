@@ -49,9 +49,7 @@ class ACDCDataset:
                     self._items.append((image_id, cond, img_path, mask_path))
 
         if not self._items:
-            raise FileNotFoundError(
-                f"No ACDC {split} image/mask pairs found under {self.root}"
-            )
+            raise FileNotFoundError(f"No ACDC {split} image/mask pairs found under {self.root}")
 
     def __len__(self) -> int:
         return len(self._items)

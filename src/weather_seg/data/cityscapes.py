@@ -39,8 +39,8 @@ CITYSCAPES_CLASSES: tuple[str, ...] = (
 
 # Official Cityscapes labelId (0..33) -> trainId (0..18, 255 ignore) mapping.
 _LABEL_ID_TO_TRAIN_ID: dict[int, int] = {
-    7: 0,   # road
-    8: 1,   # sidewalk
+    7: 0,  # road
+    8: 1,  # sidewalk
     11: 2,  # building
     12: 3,  # wall
     13: 4,  # fence
@@ -49,15 +49,15 @@ _LABEL_ID_TO_TRAIN_ID: dict[int, int] = {
     20: 7,  # traffic sign
     21: 8,  # vegetation
     22: 9,  # terrain
-    23: 10, # sky
-    24: 11, # person
-    25: 12, # rider
-    26: 13, # car
-    27: 14, # truck
-    28: 15, # bus
-    31: 16, # train
-    32: 17, # motorcycle
-    33: 18, # bicycle
+    23: 10,  # sky
+    24: 11,  # person
+    25: 12,  # rider
+    26: 13,  # car
+    27: 14,  # truck
+    28: 15,  # bus
+    31: 16,  # train
+    32: 17,  # motorcycle
+    33: 18,  # bicycle
 }
 
 
@@ -139,7 +139,7 @@ class SegmentationSample:
 
     image_id: str
     image: np.ndarray  # HxWx3 uint8 RGB
-    mask: np.ndarray   # HxW uint8 trainIds in {0..18, 255}
+    mask: np.ndarray  # HxW uint8 trainIds in {0..18, 255}
     meta: dict[str, Any]
 
 
