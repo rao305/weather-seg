@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import platform
 import time
 from collections.abc import Iterable
@@ -133,10 +134,22 @@ def check_onnx_parity(pytorch_logits: np.ndarray, onnx_logits: np.ndarray) -> di
     }
 
 
+def _cpu_model_name() -> str:
+    try:
+        for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
+            if line.lower().startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return platform.processor() or "unknown"
+
+
 def _collect_hardware_info(device_label: str, num_threads: int | None = None) -> dict[str, Any]:
     info: dict[str, Any] = {
         "device": device_label,
         "cpu_arch": platform.machine(),
+        "cpu_model": _cpu_model_name(),
+        "cpu_count": os.cpu_count(),
         "platform": platform.platform(),
         "torch_version": torch.__version__,
         "onnxruntime_version": ort.__version__,
@@ -157,23 +170,15 @@ def benchmark_ort_latency(
     timed_runs: int = 200,
 ) -> dict[str, Any]:
     """Benchmark batch-1 ONNX Runtime latency (p50/p95 ms, FPS, and model file size MB)."""
+    session = create_ort_session(onnx_path, provider=provider, num_threads=num_threads)
     path = Path(onnx_path)
-    sess_opts = ort.SessionOptions()
-    sess_opts.intra_op_num_threads = num_threads
-    sess_opts.inter_op_num_threads = 1
-    session = ort.InferenceSession(str(path), sess_options=sess_opts, providers=[provider])
-
     input_name = session.get_inputs()[0].name
     sample = np.random.default_rng(0).standard_normal(input_shape).astype(np.float32)
 
-    for _ in range(warmup_runs):
+    def run_once() -> None:
         session.run(None, {input_name: sample})
 
-    latencies_ms: list[float] = []
-    for _ in range(timed_runs):
-        t0 = time.perf_counter()
-        session.run(None, {input_name: sample})
-        latencies_ms.append((time.perf_counter() - t0) * 1000.0)
+    latencies_ms = time_calls(run_once, warmup_runs, timed_runs)
 
     p50 = float(np.percentile(latencies_ms, 50))
     p95 = float(np.percentile(latencies_ms, 95))
@@ -183,6 +188,9 @@ def benchmark_ort_latency(
     return {
         "runtime": "onnxruntime",
         "provider": provider,
+        "provider_used": session.get_providers()[0],
+        "scope": "window",
+        "batch_size": 1,
         "onnx_path": str(path),
         "input_shape": list(input_shape),
         "warmup_runs": warmup_runs,
@@ -209,20 +217,13 @@ def benchmark_pytorch_latency(
     model_eval = model.eval().to(device=dev, dtype=torch_dtype)
     sample = torch.randn(*input_shape, device=dev, dtype=torch_dtype)
 
-    use_cuda_sync = dev.type == "cuda"
-    with torch.no_grad():
-        for _ in range(warmup_runs):
-            _ = model_eval(sample)
-        if use_cuda_sync:
-            torch.cuda.synchronize()
+    sync = _cuda_sync if dev.type == "cuda" else None
 
-        latencies_ms: list[float] = []
-        for _ in range(timed_runs):
-            t0 = time.perf_counter()
+    def run_once() -> None:
+        with torch.no_grad():
             _ = model_eval(sample)
-            if use_cuda_sync:
-                torch.cuda.synchronize()
-            latencies_ms.append((time.perf_counter() - t0) * 1000.0)
+
+    latencies_ms = time_calls(run_once, warmup_runs, timed_runs, sync)
 
     p50 = float(np.percentile(latencies_ms, 50))
     p95 = float(np.percentile(latencies_ms, 95))
@@ -232,6 +233,8 @@ def benchmark_pytorch_latency(
     return {
         "runtime": "pytorch",
         "dtype": dtype,
+        "scope": "window",
+        "batch_size": 1,
         "input_shape": list(input_shape),
         "warmup_runs": warmup_runs,
         "timed_runs": timed_runs,
@@ -240,4 +243,62 @@ def benchmark_pytorch_latency(
         "fps": round(fps, 2),
         "param_count": params,
         "hardware": _collect_hardware_info(device, num_threads=torch.get_num_threads()),
+    }
+
+
+def _cuda_sync() -> None:
+    torch.cuda.synchronize()
+
+
+def time_calls(
+    fn: Any,
+    warmup_runs: int,
+    timed_runs: int,
+    sync: Any | None = None,
+) -> list[float]:
+    """Warm up fn, then return per-call wall times in ms, synchronizing after each call."""
+    if warmup_runs < 0 or timed_runs <= 0:
+        raise ValueError("warmup_runs must be >= 0 and timed_runs must be > 0")
+    for _ in range(warmup_runs):
+        fn()
+    if sync is not None:
+        sync()
+    latencies_ms: list[float] = []
+    for _ in range(timed_runs):
+        t0 = time.perf_counter()
+        fn()
+        if sync is not None:
+            sync()
+        latencies_ms.append((time.perf_counter() - t0) * 1000.0)
+    return latencies_ms
+
+
+def create_ort_session(
+    onnx_path: str | Path,
+    provider: str = "CPUExecutionProvider",
+    num_threads: int = 4,
+) -> ort.InferenceSession:
+    """Create an ORT session and fail if the requested provider silently fell back."""
+    if provider not in ort.get_available_providers():
+        raise RuntimeError(
+            f"Requested {provider} but only {ort.get_available_providers()} are available"
+        )
+    sess_opts = ort.SessionOptions()
+    sess_opts.intra_op_num_threads = num_threads
+    sess_opts.inter_op_num_threads = 1
+    session = ort.InferenceSession(str(onnx_path), sess_options=sess_opts, providers=[provider])
+    if session.get_providers()[0] != provider:
+        raise RuntimeError(
+            f"Requested {provider} but the session is using {session.get_providers()[0]}"
+        )
+    return session
+
+
+def summarize_latencies(latencies_ms: list[float]) -> dict[str, float]:
+    p50 = float(np.percentile(latencies_ms, 50))
+    p95 = float(np.percentile(latencies_ms, 95))
+    return {
+        "p50_ms": round(p50, 4),
+        "p95_ms": round(p95, 4),
+        "fps": round(1000.0 / p50 if p50 > 0 else 0.0, 2),
     }

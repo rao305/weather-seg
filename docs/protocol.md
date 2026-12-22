@@ -79,3 +79,5 @@ These options change only how inference is executed, not the frozen protocol abo
 - `--skip-existing` exits without work when the output JSON already exists, so interrupted runs can be resumed.
 - `--checkpoint` loads fine-tuned A2/A3/A4 weights (`best.pt`) saved by `scripts/train.py`.
 - `--luminance-slices` reads the frozen BDD100K luminance slice file instead of recomputing slices.
+- `--sweep-cache-dir <dir>` (added 2026-12-21) reads cached sweep images from `<dir>/<condition>_s<level>/<dataset_idx:05d>.png` (level 1, 3, 5) and writes missing ones as lossless PNGs. Cached pixels are bit-identical to freshly generated corruptions, so metrics are unchanged. `scripts/precache_weather_sweep.py` fills the cache in parallel on CPU. The cache records the sweep seed, split, and dataset size and refuses to load if they differ. `SWEEP_CACHE_DIR` passes the directory through `scripts/runpod/run_day2_eval.sh`.
+- `--onnx-path <model.onnx>` (added 2026-12-21) scores an exported FP32, FP16, or INT8 ONNX model with ONNX Runtime using the same preprocessing, sliding windows (batch 1), and metrics as the PyTorch path.
