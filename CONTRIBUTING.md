@@ -4,7 +4,7 @@ Thanks for your interest in weather-seg.
 
 ## Setup
 
-Follow [Reproduce locally](README.md#reproduce-locally) to create the virtual environment.
+Follow [Full Technical Report & Training Guide](docs/report.md#reproduce-locally) to create the virtual environment.
 
 ## Checks
 
