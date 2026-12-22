@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>weather-seg: weather-hardened drivable-area segmentation</title>
+    <title>weather-seg: WeatherSeg-B0 weather-hardened drivable-area segmentation</title>
     <meta
       name="description"
       content="Static viewer for the weather-seg benchmark: ablation results, zero-shot BDD100K, synthetic weather sweep, ONNX latency, and gates G0-G10."
@@ -17,7 +17,7 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <div>
           <h1>weather-seg</h1>
-          <p class="subtitle">Weather-hardened drivable-area segmentation &middot; 3.7M-param SegFormer-B0 vs. large baselines</p>
+          <p class="subtitle">WeatherSeg-B0: weather-hardened drivable-area segmentation &middot; 3.7M-param SegFormer-B0 vs. large baselines</p>
         </div>
       </div>
       <nav class="tabs" aria-label="Sections">
@@ -104,7 +104,7 @@
               <span class="divider-handle">&#8596;</span>
             </div>
             <span class="tag tag-left" id="tag-left">A1</span>
-            <span class="tag tag-right" id="tag-right">A4</span>
+            <span class="tag tag-right" id="tag-right">WeatherSeg-B0</span>
             <div class="empty-state" id="compare-empty" hidden></div>
           </div>
           <div class="readout" id="frame-readout" aria-live="polite"></div>
@@ -120,7 +120,7 @@
           <p>All seven models across clean Cityscapes val, zero-shot BDD100K val (overall, darkest-20% low-light, daytime), the synthetic weather sweep, and ONNX export size and latency. Click a column header to sort. Cells marked <em>pending</em> have not been scored yet.</p>
         </div>
         <div class="table-toolbar">
-          <label>Filter models <input type="search" id="table-filter" placeholder="e.g. A4 or Mask2Former" /></label>
+          <label>Filter models <input type="search" id="table-filter" placeholder="e.g. WeatherSeg-B0 or Mask2Former" /></label>
           <label>
             Metric
             <select id="table-metric">
@@ -140,7 +140,7 @@
       <section id="gallery" class="panel">
         <div class="panel-head">
           <h2>Failure gallery</h2>
-          <p>Real BDD100K low-light frames where A4 improves on the released B0, alongside honest failure cases where A4 still degrades.</p>
+          <p>Real BDD100K low-light frames where WeatherSeg-B0 improves on the released B0, alongside honest failure cases where WeatherSeg-B0 still degrades.</p>
         </div>
         <div class="segmented" id="gallery-filter" role="radiogroup" aria-label="Gallery filter">
           <button type="button" data-filter="all" class="active">All</button>
@@ -165,7 +165,7 @@
       <section id="efficiency" class="panel">
         <div class="panel-head">
           <h2>ONNX export and latency</h2>
-          <p>Batch-1 latency for a single 1024&times;1024 window of A4, after warm-up, with the recorded hardware.</p>
+          <p>Batch-1 latency for a single 1024&times;1024 window of WeatherSeg-B0, after warm-up, with the recorded hardware.</p>
         </div>
         <div class="table-scroll">
           <table id="latency-table"></table>

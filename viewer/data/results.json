@@ -704,8 +704,8 @@
     },
     {
       "id": "A4",
-      "label": "A4: B0 weather aug + B5 distillation",
-      "short": "A4",
+      "label": "WeatherSeg-B0 (A4): weather aug + B5 distillation",
+      "short": "WeatherSeg-B0",
       "family": "SegFormer",
       "base_model": "segformer_b0",
       "description": "SegFormer-B0 fine-tuned with adverse-weather augmentation and clean-to-weather logit distillation from a frozen SegFormer-B5 teacher.",
@@ -934,7 +934,7 @@
       "short": "B5",
       "family": "SegFormer",
       "base_model": "segformer_b5",
-      "description": "Released nvidia/segformer-b5-finetuned-cityscapes-1024-1024 (A4's teacher).",
+      "description": "Released nvidia/segformer-b5-finetuned-cityscapes-1024-1024 (WeatherSeg-B0's teacher).",
       "training": "None (released checkpoint)",
       "params": 84607955,
       "clean_cityscapes": {
