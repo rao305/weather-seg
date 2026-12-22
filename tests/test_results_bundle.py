@@ -323,3 +323,38 @@ def test_real_results_if_available() -> None:
     bundle = bundle_mod.build_bundle(results)
     g2 = _gates(bundle)["G2"]
     assert g2["status"] in {"pass", "fail", "pending"}
+
+
+def test_nested_bench_files_and_rendered_manifest(results: Path, tmp_path: Path) -> None:
+    bench = results / "day3" / "bench"
+    hw_gpu = {"gpu_name": "NVIDIA A40", "device": "cuda", "num_threads": 48}
+    hw_cpu = {"cpu_model": "Intel(R) Xeon(R) Processor", "device": "cpu", "num_threads": 4}
+
+    def nested(p50: float, hw: dict[str, Any], size: float | None = None) -> dict[str, Any]:
+        window = {"p50_ms": p50, "p95_ms": p50 + 1, "fps": 1000 / p50, "hardware": hw}
+        if size is not None:
+            window["model_size_mb"] = size
+        return {"window": window, "full_frame": {**window, "p50_ms": p50 * 3}}
+
+    _write(bench / "b0_pt_cuda_fp32.json", nested(27.0, hw_gpu))
+    _write(bench / "b0_ort_cuda_fp16.json", nested(18.0, hw_gpu, 7.3))
+    _write(bench / "b0_pt_cpu_fp32.json", nested(1400.0, hw_cpu))
+    _write(bench / "b0_ort_cpu_int8.json", nested(320.0, hw_cpu, 7.5))
+    bundle = bundle_mod.build_bundle(results)
+    lat = bundle["efficiency"]["latency"]
+    assert lat["pytorch_gpu_fp32"]["p50_ms"] == pytest.approx(27.0)
+    assert lat["onnx_cpu_int8"]["full_frame"]["p50_ms"] == pytest.approx(960.0)
+    assert lat["pytorch_gpu_fp32"]["device"] == "NVIDIA A40"
+    assert lat["pytorch_cpu_fp32"]["device"].startswith("CPU (")
+    assert _gates(bundle)["G8"]["status"] == "pass"
+
+    manifest = tmp_path / "manifest.json"
+    _write(manifest, {"sweep": {"scenes": [27, 110, 455]}, "bdd100k": {"samples": [{}, {}]}})
+    assert bundle_mod.manifest_scene_count(json.loads(manifest.read_text())) == 5
+    viewer = tmp_path / "viewer"
+    viewer.mkdir()
+    for name in ("index.html", "app.js", "styles.css"):
+        (viewer / name).write_text("", encoding="utf-8")
+    assert (
+        _gates(bundle_mod.build_bundle(results, manifest, None, viewer))["G10"]["status"] == "pass"
+    )

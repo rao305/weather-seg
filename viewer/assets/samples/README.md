@@ -1,30 +1,8 @@
-# Viewer sample scenes
+# Viewer sample frames
 
-`manifest.json` lists the qualitative scenes shown by the static viewer. Image paths are relative to this directory. Example scene:
+`manifest.json` lists the qualitative frames shown by the static viewer. All paths are relative to this directory, and `viewer/app.js` converts the manifest into scenes.
 
-```json
-{
-  "id": "cs_frankfurt_000",
-  "title": "Frankfurt, evening",
-  "dataset": "cityscapes",
-  "frames": {
-    "clean": {
-      "image": "cs_frankfurt_000_clean.webp",
-      "ground_truth": "cs_frankfurt_000_clean_gt.png",
-      "predictions": {"A1": "cs_frankfurt_000_clean_A1.png", "A4": "cs_frankfurt_000_clean_A4.png"},
-      "errors": {"A1": "cs_frankfurt_000_clean_A1_err.png", "A4": "cs_frankfurt_000_clean_A4_err.png"},
-      "metrics": {"A1": {"miou": 0.0, "road_iou": 0.0}, "A4": {"miou": 0.0, "road_iou": 0.0}}
-    },
-    "fog": {"1": {}, "3": {}, "5": {}}
-  }
-}
-```
+- `sweep/`: 3 Cityscapes val scenes (indices 27, 110, 455), each with the clean frame plus fog, night, rain, snow, and glare at severities 1, 3, and 5 (16 frames per scene). Each frame directory holds the input image (`rgb.jpg`) and colour overlays of the ground truth (`gt.png`) and the A1 and A4 predictions (`a1.png`, `a4.png`). These drive the comparison slider and the condition and severity controls.
+- `bdd100k/`: 7 real BDD100K val frames, 4 low-light frames where A4 beats A1 by a wide margin on road IoU and 3 daytime failure cases where A4 is worse than A1. Each holds the same four files. These fill the failure gallery.
 
-- `dataset` is `cityscapes` (supports the condition and severity slider) or `bdd100k`.
-- Cityscapes scenes may add `fog`, `night`, `rain`, `snow`, and `glare` entries keyed by severity `1`, `3`, `5` (or `mild`, `moderate`, `severe`).
-- BDD100K scenes use a single `clean` frame and may set `slice` (`low_light` or `daytime`).
-- `gallery` is `win` for BDD100K low-light wins, `failure` for failure cases, or omitted. `note` is shown under the scene and in the gallery card.
-- `errors` is optional; the error view falls back to the prediction overlay when it is absent.
-- Prediction and ground-truth overlays are colour images in the Cityscapes palette, drawn over the input at the chosen opacity.
-
-The manifest currently holds no scenes; the viewer shows a fallback message until samples are rendered.
+Each manifest entry records per-frame road IoU and mIoU for A1 and A4. Overlays are palette PNGs blended at alpha 0.55. Frames were rendered by `scripts/render_viewer_samples.py`.

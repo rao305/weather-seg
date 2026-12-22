@@ -438,7 +438,10 @@ def latency_tradeoff(plt: Any, bundle: dict[str, Any], out_dirs: list[Path]) -> 
         loc="upper left",
         fontsize=8.5,
     )
-    devices = sorted({e["device"] for e in lat.values() if e and e.get("device")})
+    devices = sorted(
+        {e["device"] for e in lat.values() if e and e.get("device")},
+        key=lambda d: (d.startswith("CPU"), d),
+    )
     subtitle = f" ({'; '.join(devices)})" if devices else ""
     fig.suptitle(
         "A4 latency: PyTorch vs ONNX Runtime, 1024x1024 window" + subtitle,

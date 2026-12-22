@@ -115,6 +115,11 @@ main {
   gap: 22px;
 }
 
+/* Grid items default to min-width:auto; let wide tables scroll inside .table-scroll instead. */
+main > * {
+  min-width: 0;
+}
+
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));

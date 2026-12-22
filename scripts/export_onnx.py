@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export hardened SegFormer-B0 to ONNX (FP32, FP16, and static INT8 QDQ)."""
+"""Export hardened SegFormer-B0 to ONNX (FP32, FP16, and INT8)."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from weather_seg.export import (
     check_onnx_parity,
     convert_onnx_to_fp16,
     export_fp32_onnx,
+    quantize_onnx_dynamic_int8,
     quantize_onnx_static_int8,
 )
 from weather_seg.models import (
@@ -42,6 +43,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--input-size", type=int, default=1024)
     parser.add_argument("--opset", type=int, default=17)
     parser.add_argument("--no-keep-layernorm-fp32", action="store_true")
+    parser.add_argument(
+        "--int8-mode",
+        choices=("dynamic", "static"),
+        default="dynamic",
+        help=(
+            "INT8 method: dynamic quantizes MatMul/Gemm weights only (default); "
+            "static runs QDQ calibration on Conv/MatMul/Gemm."
+        ),
+    )
     parser.add_argument(
         "--prefix",
         type=str,
@@ -92,13 +102,18 @@ def main(argv: list[str] | None = None) -> None:
         opset_version=args.opset,
     )
     fp16_path = convert_onnx_to_fp16(fp32_path, args.output_dir / f"{args.prefix}_fp16.onnx")
-    calib = _build_calibration_inputs(args.calib_data_dir, args.calib_samples, args.input_size)
-    int8_path = quantize_onnx_static_int8(
-        fp32_path,
-        args.output_dir / f"{args.prefix}_int8.onnx",
-        calibration_inputs=calib,
-        keep_layernorm_fp32=not args.no_keep_layernorm_fp32,
-    )
+    int8_out = args.output_dir / f"{args.prefix}_int8.onnx"
+    if args.int8_mode == "dynamic":
+        calib = []
+        int8_path = quantize_onnx_dynamic_int8(fp32_path, int8_out)
+    else:
+        calib = _build_calibration_inputs(args.calib_data_dir, args.calib_samples, args.input_size)
+        int8_path = quantize_onnx_static_int8(
+            fp32_path,
+            int8_out,
+            calibration_inputs=calib,
+            keep_layernorm_fp32=not args.no_keep_layernorm_fp32,
+        )
 
     sample = np.random.default_rng(7).standard_normal(shape).astype(np.float32)
     with torch.no_grad():
@@ -118,10 +133,28 @@ def main(argv: list[str] | None = None) -> None:
             "int8_path": str(int8_path),
             "checkpoint": args.checkpoint,
             "input_shape": list(shape),
-            "calibration": {
-                "source": str(args.calib_data_dir) if args.calib_data_dir else "random_normal",
-                "num_samples": len(calib),
+            "int8_quantization": {
+                "mode": args.int8_mode,
+                "weight_type": "QInt8",
+                "per_channel": True,
+                "op_types": (
+                    ["MatMul", "Gemm"]
+                    if args.int8_mode == "dynamic"
+                    else None
+                    if args.no_keep_layernorm_fp32
+                    else ["Conv", "MatMul", "Gemm"]
+                ),
             },
+            "calibration": (
+                None
+                if args.int8_mode == "dynamic"
+                else {
+                    "source": (
+                        str(args.calib_data_dir) if args.calib_data_dir else "random_normal"
+                    ),
+                    "num_samples": len(calib),
+                }
+            ),
             "onnx_checker": {"fp32": "passed", "fp16": "passed", "int8": "passed"},
             "size_mb": {
                 label: round(path.stat().st_size / (1024.0 * 1024.0), 3)

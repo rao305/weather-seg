@@ -56,7 +56,7 @@
     right: "A4",
     mode: "prediction",
     inputOnly: false,
-    opacity: 0.6,
+    opacity: 1.0,
     split: 50,
     sortKey: null,
     sortDir: "desc",
@@ -182,7 +182,72 @@
 
   // ---------------------------------------------------------------- scenes
 
+  // The rendered manifest (schema_version 1) stores Cityscapes sweep samples as a flat
+  // list keyed by scene, condition, and severity, plus a BDD100K sample list. Convert it
+  // to the scene/frames layout the viewer uses.
+  function renderedFrame(sample) {
+    const files = sample.files || {};
+    const metrics = {};
+    Object.entries(sample.metrics || {}).forEach(([k, v]) => {
+      metrics[k.toUpperCase()] = v;
+    });
+    return {
+      image: files.rgb,
+      ground_truth: files.gt,
+      predictions: { A1: files.a1, A4: files.a4 },
+      metrics,
+    };
+  }
+
+  function scenesFromRenderedManifest(manifest) {
+    const scenes = [];
+    const sweep = manifest.sweep || {};
+    (sweep.scenes || []).forEach((idx) => {
+      const frames = {};
+      let imageId = "";
+      (sweep.samples || [])
+        .filter((sample) => sample.scene_index === idx)
+        .forEach((sample) => {
+          imageId = sample.image_id || imageId;
+          const frame = renderedFrame(sample);
+          if (sample.condition === "clean") frames.clean = frame;
+          else if (CONDITIONS.includes(sample.condition)) {
+            const key = SEVERITY_ALIASES[sample.severity] || SEVERITY_ALIASES[sample.severity_level];
+            if (!key) return;
+            frames[sample.condition] = frames[sample.condition] || {};
+            frames[sample.condition][key] = frame;
+          }
+        });
+      scenes.push({
+        id: "cs_" + idx,
+        title: "Cityscapes val scene " + idx + (imageId ? " (" + imageId + ")" : ""),
+        dataset: "cityscapes",
+        gallery: null,
+        note: "",
+        slice: null,
+        frames,
+      });
+    });
+    ((manifest.bdd100k || {}).samples || []).forEach((sample) => {
+      const failure = String(sample.category || "").includes("failure");
+      const sliceLabel = sample.slice ? sample.slice.replace("_", "-") + " " : "";
+      scenes.push({
+        id: "bdd_" + sample.index,
+        title: "BDD100K " + sliceLabel + "frame " + sample.index,
+        dataset: "bdd100k",
+        gallery: failure ? "failure" : "win",
+        note: sample.note || "",
+        slice: sample.slice || null,
+        frames: { clean: renderedFrame(sample) },
+      });
+    });
+    return scenes;
+  }
+
   function normalizeManifest(manifest) {
+    if (manifest && !Array.isArray(manifest.scenes) && (manifest.sweep || manifest.bdd100k)) {
+      return scenesFromRenderedManifest(manifest);
+    }
     const scenes = (manifest && Array.isArray(manifest.scenes) ? manifest.scenes : []).map((s, i) => {
       const frames = {};
       const raw = s.frames || s.variants || {};
@@ -260,8 +325,25 @@
     sel.value = String(Math.min(state.sceneIndex, list.length - 1));
   }
 
+  function renderedModelIds() {
+    // Only offer models that have rendered predictions in the sample manifest.
+    const ids = new Set();
+    state.scenes.forEach((scene) => {
+      Object.values(scene.frames).forEach((frame) => {
+        const list = frame && frame.predictions ? [frame] : Object.values(frame || {});
+        list.forEach((f) => Object.keys((f && f.predictions) || {}).forEach((k) => f.predictions[k] && ids.add(k)));
+      });
+    });
+    return ids;
+  }
+
   function populateModelSelects() {
-    const ids = ["A1", "A2", "A3", "A4", "segformer_b5", "mask2former_swin_l", "eomt_large"];
+    const available = renderedModelIds();
+    const ids = ["A1", "A2", "A3", "A4", "segformer_b5", "mask2former_swin_l", "eomt_large"].filter(
+      (m) => !available.size || available.has(m)
+    );
+    if (!ids.includes(state.left) && ids.length) state.left = ids[0];
+    if (!ids.includes(state.right) && ids.length) state.right = ids[ids.length - 1];
     [["model-left", state.left], ["model-right", state.right]].forEach(([id, value]) => {
       const sel = $(id);
       sel.replaceChildren();

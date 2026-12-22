@@ -22,6 +22,7 @@ htmlcov/
 /artifacts/
 /checkpoints/
 /outputs/
+/results/
 /logs/
 *.onnx
 *.onnx.data

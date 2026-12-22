@@ -221,6 +221,7 @@ def _sweep_block(path: Path | None, complete: bool, clean_miou: float | None, re
     sweep = data.get("sweep", {})
     conditions: dict[str, Any] = {}
     cell_mious: list[float] = []
+    cell_roads: list[float] = []
     for cond in CONDITIONS:
         conditions[cond] = {}
         for sev in SEVERITIES:
@@ -228,14 +229,17 @@ def _sweep_block(path: Path | None, complete: bool, clean_miou: float | None, re
             conditions[cond][sev] = cell
             if cell and cell["miou"] is not None:
                 cell_mious.append(cell["miou"])
-        present = [
-            conditions[cond][s]["miou"]
-            for s in SEVERITIES
-            if conditions[cond][s] and conditions[cond][s]["miou"] is not None
-        ]
-        conditions[cond]["mean_miou"] = (
-            round(sum(present) / len(present), 4) if len(present) == len(SEVERITIES) else None
-        )
+            if cell and cell.get("road_iou") is not None:
+                cell_roads.append(cell["road_iou"])
+        for key in ("miou", "road_iou"):
+            present = [
+                conditions[cond][s][key]
+                for s in SEVERITIES
+                if conditions[cond][s] and conditions[cond][s].get(key) is not None
+            ]
+            conditions[cond][f"mean_{key}"] = (
+                round(sum(present) / len(present), 4) if len(present) == len(SEVERITIES) else None
+            )
     mean = data.get("mean_sweep_miou")
     if mean is None and len(cell_mious) == len(CONDITIONS) * len(SEVERITIES):
         mean = sum(cell_mious) / len(cell_mious)
@@ -247,6 +251,11 @@ def _sweep_block(path: Path | None, complete: bool, clean_miou: float | None, re
         "num_total": data.get("num_total"),
         "sweep_seed": data.get("sweep_seed"),
         "mean_miou": mean,
+        "mean_road_iou": (
+            round(sum(cell_roads) / len(cell_roads), 4)
+            if complete and len(cell_roads) == len(CONDITIONS) * len(SEVERITIES)
+            else None
+        ),
         "conditions": conditions,
         "drop_vs_clean": robustness_drop(clean_miou, mean),
     }
@@ -326,8 +335,12 @@ def collect_models(results_dir: Path) -> tuple[list[dict[str, Any]], list[str]]:
     return models, sources
 
 
-def _latency_entry(data: dict[str, Any], source: str) -> dict[str, Any]:
+def _latency_scope(data: dict[str, Any], source: str) -> dict[str, Any]:
     hw = data.get("hardware") or {}
+    device = hw.get("gpu_name")
+    if device is None:
+        cpu = hw.get("cpu_model")
+        device = f"CPU ({cpu})" if cpu and cpu != "unknown" else hw.get("device")
     return {
         "source": source,
         "runtime": data.get("runtime"),
@@ -340,9 +353,38 @@ def _latency_entry(data: dict[str, Any], source: str) -> dict[str, Any]:
         "warmup_runs": data.get("warmup_runs"),
         "timed_runs": data.get("timed_runs"),
         "input_shape": data.get("input_shape"),
-        "device": hw.get("gpu_name") or hw.get("device"),
+        "device": device,
         "num_threads": hw.get("num_threads"),
+        "scope": data.get("scope"),
     }
+
+
+def _latency_entry(data: dict[str, Any], source: str) -> dict[str, Any]:
+    """Normalize a bench JSON. Newer bench files nest "window" and "full_frame" blocks."""
+    if isinstance(data.get("window"), dict):
+        entry = _latency_scope(data["window"], source)
+        entry["runtime"] = entry["runtime"] or data.get("runtime")
+        if isinstance(data.get("full_frame"), dict):
+            entry["full_frame"] = _latency_scope(data["full_frame"], source)
+        return entry
+    return _latency_scope(data, source)
+
+
+def manifest_scene_count(manifest: dict[str, Any] | None) -> int:
+    """Count viewer scenes in either the legacy {"scenes": [...]} or the rendered manifest."""
+    if not manifest:
+        return 0
+    scenes = manifest.get("scenes")
+    if isinstance(scenes, list):
+        return len(scenes)
+    count = 0
+    sweep = manifest.get("sweep")
+    if isinstance(sweep, dict) and isinstance(sweep.get("scenes"), list):
+        count += len(sweep["scenes"])
+    bdd = manifest.get("bdd100k")
+    if isinstance(bdd, dict) and isinstance(bdd.get("samples"), list):
+        count += len(bdd["samples"])
+    return count
 
 
 def collect_efficiency(results_dir: Path) -> tuple[dict[str, Any], list[str]]:
@@ -374,9 +416,13 @@ def collect_efficiency(results_dir: Path) -> tuple[dict[str, Any], list[str]]:
     export, export_src = locate(["export_summary.json"])
     if export_src:
         sources.append(export_src)
+    export_sizes = (export or {}).get("size_mb") or {}
     sizes = {
-        "fp16_mb": (latency["onnx_gpu_fp16"] or {}).get("model_size_mb"),
-        "int8_mb": (latency["onnx_cpu_int8"] or {}).get("model_size_mb"),
+        "fp32_mb": export_sizes.get("fp32"),
+        "fp16_mb": (latency["onnx_gpu_fp16"] or {}).get("model_size_mb")
+        or export_sizes.get("fp16"),
+        "int8_mb": (latency["onnx_cpu_int8"] or {}).get("model_size_mb")
+        or export_sizes.get("int8"),
         "onnx_cpu_fp32_mb": (latency["onnx_cpu_fp32"] or {}).get("model_size_mb"),
     }
 
@@ -406,6 +452,9 @@ def collect_efficiency(results_dir: Path) -> tuple[dict[str, Any], list[str]]:
             {
                 "source": export_src,
                 "logit_parity_cpu": export.get("parity_cpu"),
+                "size_mb": export.get("size_mb"),
+                "int8_quantization": export.get("int8_quantization"),
+                "onnx_checker": export.get("onnx_checker"),
                 "fp32_path": export.get("fp32_path"),
                 "fp16_path": export.get("fp16_path"),
                 "int8_path": export.get("int8_path"),
@@ -781,7 +830,7 @@ def evaluate_gates(
             _gate("G9", "Honesty: README reports every model and failed gate", checks, detail)
         )
 
-    scenes = (manifest or {}).get("scenes") or []
+    num_scenes = manifest_scene_count(manifest)
     checks = [
         {
             "name": "Static viewer files present (index.html, app.js, styles.css)",
@@ -793,16 +842,16 @@ def evaluate_gates(
         },
         {
             "name": "Sample manifest with rendered scenes present",
-            "value": len(scenes),
+            "value": num_scenes,
             "op": ">",
             "threshold": 0,
             "unit": "scenes",
-            "passed": True if scenes else None,
+            "passed": True if num_scenes else None,
         },
     ]
     detail = (
-        f"Viewer is static; {len(scenes)} sample scenes in manifest."
-        if scenes
+        f"Viewer is static; {num_scenes} sample scenes in manifest."
+        if num_scenes
         else "Viewer is static; sample scenes not rendered yet."
     )
     gates.append(
@@ -875,7 +924,7 @@ def build_bundle(
         "gates": gates,
         "samples": {
             "manifest_present": manifest is not None,
-            "num_scenes": len((manifest or {}).get("scenes") or []),
+            "num_scenes": manifest_scene_count(manifest),
         },
     }
 
