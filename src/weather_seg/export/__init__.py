@@ -8,6 +8,7 @@ from weather_seg.export.onnx_export import (
     convert_onnx_to_fp16,
     create_ort_session,
     export_fp32_onnx,
+    quantize_onnx_dynamic_int8,
     quantize_onnx_static_int8,
 )
 
@@ -19,5 +20,6 @@ __all__ = [
     "create_ort_session",
     "convert_onnx_to_fp16",
     "export_fp32_onnx",
+    "quantize_onnx_dynamic_int8",
     "quantize_onnx_static_int8",
 ]

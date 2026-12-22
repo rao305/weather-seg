@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>weather-seg: weather-hardened drivable-area segmentation</title>
+    <meta
+      name="description"
+      content="Static viewer for the weather-seg benchmark: ablation results, zero-shot BDD100K, synthetic weather sweep, ONNX latency, and gates G0-G10."
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>weather-seg</h1>
+          <p class="subtitle">Weather-hardened drivable-area segmentation &middot; 3.7M-param SegFormer-B0 vs. large baselines</p>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="Sections">
+        <a href="#compare">Compare</a>
+        <a href="#table">Robustness table</a>
+        <a href="#gallery">Failure gallery</a>
+        <a href="#gates">Gates &amp; charts</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="summary" class="cards" aria-label="Headline results"></section>
+
+      <section id="compare" class="panel">
+        <div class="panel-head">
+          <h2>Side-by-side comparison</h2>
+          <p>Drag the handle to compare two models on the same frame. Predictions are segmentation overlays on the input image.</p>
+        </div>
+
+        <div class="controls">
+          <fieldset class="control-group">
+            <legend>Scene</legend>
+            <label>
+              Dataset
+              <select id="scene-dataset">
+                <option value="all">All scenes</option>
+                <option value="cityscapes">Cityscapes (clean + synthetic weather)</option>
+                <option value="bdd100k">BDD100K val (zero-shot)</option>
+              </select>
+            </label>
+            <label>
+              Frame
+              <select id="scene-select"></select>
+            </label>
+            <div class="scene-nav">
+              <button type="button" id="scene-prev" aria-label="Previous scene">&larr;</button>
+              <button type="button" id="scene-next" aria-label="Next scene">&rarr;</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="control-group" id="weather-controls">
+            <legend>Condition &amp; severity</legend>
+            <div class="segmented" id="condition-picker" role="radiogroup" aria-label="Weather condition"></div>
+            <label class="severity-label">
+              Severity
+              <input type="range" id="severity-slider" min="0" max="3" step="1" value="0" list="severity-ticks" />
+              <datalist id="severity-ticks">
+                <option value="0"></option>
+                <option value="1"></option>
+                <option value="2"></option>
+                <option value="3"></option>
+              </datalist>
+              <output id="severity-output">Clean</output>
+            </label>
+          </fieldset>
+
+          <fieldset class="control-group">
+            <legend>Models</legend>
+            <label>Left <select id="model-left"></select></label>
+            <label>Right <select id="model-right"></select></label>
+            <label class="opacity-label">
+              Overlay opacity
+              <input type="range" id="overlay-opacity" min="0" max="100" value="100" />
+              <output id="opacity-output">100%</output>
+            </label>
+          </fieldset>
+
+          <fieldset class="control-group">
+            <legend>Display</legend>
+            <div class="segmented" id="view-mode" role="radiogroup" aria-label="Display mode">
+              <button type="button" data-mode="prediction" class="active" role="radio" aria-checked="true">Predictions</button>
+              <button type="button" data-mode="ground_truth" role="radio" aria-checked="false">Ground truth</button>
+              <button type="button" data-mode="error" role="radio" aria-checked="false">Errors / drivable area</button>
+            </div>
+            <label class="checkbox"><input type="checkbox" id="input-only" /> Show input image only</label>
+          </fieldset>
+        </div>
+
+        <div class="compare-wrap">
+          <div class="compare" id="compare-stage">
+            <div class="layer layer-right" id="layer-right"></div>
+            <div class="layer layer-left" id="layer-left"></div>
+            <div class="divider" id="divider" role="slider" tabindex="0" aria-label="Comparison divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+              <span class="divider-handle">&#8596;</span>
+            </div>
+            <span class="tag tag-left" id="tag-left">A1</span>
+            <span class="tag tag-right" id="tag-right">A4</span>
+            <div class="empty-state" id="compare-empty" hidden></div>
+          </div>
+          <div class="readout" id="frame-readout" aria-live="polite"></div>
+        </div>
+
+        <div class="legend" id="class-legend" aria-label="Cityscapes 19-class legend"></div>
+        <p class="scene-note" id="scene-note"></p>
+      </section>
+
+      <section id="table" class="panel">
+        <div class="panel-head">
+          <h2>Condition-by-condition robustness</h2>
+          <p>All seven models across clean Cityscapes val, zero-shot BDD100K val (overall, darkest-20% low-light, daytime), the synthetic weather sweep, and ONNX export size and latency. Click a column header to sort. Cells marked <em>pending</em> have not been scored yet.</p>
+        </div>
+        <div class="table-toolbar">
+          <label>Filter models <input type="search" id="table-filter" placeholder="e.g. A4 or Mask2Former" /></label>
+          <label>
+            Metric
+            <select id="table-metric">
+              <option value="miou">mIoU</option>
+              <option value="road_iou">Road IoU</option>
+              <option value="road_sidewalk_iou">Road + sidewalk IoU</option>
+            </select>
+          </label>
+          <label class="checkbox"><input type="checkbox" id="table-sweep-detail" checked /> Show sweep conditions</label>
+        </div>
+        <div class="table-scroll">
+          <table id="results-table"></table>
+        </div>
+        <p class="footnote" id="table-footnote"></p>
+      </section>
+
+      <section id="gallery" class="panel">
+        <div class="panel-head">
+          <h2>Failure gallery</h2>
+          <p>Real BDD100K low-light frames where A4 improves on the released B0, alongside honest failure cases where A4 still degrades.</p>
+        </div>
+        <div class="segmented" id="gallery-filter" role="radiogroup" aria-label="Gallery filter">
+          <button type="button" data-filter="all" class="active">All</button>
+          <button type="button" data-filter="win">Low-light wins</button>
+          <button type="button" data-filter="failure">Failure cases</button>
+        </div>
+        <div class="gallery-grid" id="gallery-grid"></div>
+      </section>
+
+      <section id="gates" class="panel">
+        <div class="panel-head">
+          <h2>Gates G0&ndash;G10 and figures</h2>
+          <p>Pass/fail status computed from the committed result files by <code>scripts/build_results_bundle.py</code>. Failed thresholds are reported as measured.</p>
+        </div>
+        <div class="gate-summary" id="gate-summary"></div>
+        <div class="table-scroll">
+          <table id="gates-table"></table>
+        </div>
+        <div class="charts" id="charts"></div>
+      </section>
+
+      <section id="efficiency" class="panel">
+        <div class="panel-head">
+          <h2>ONNX export and latency</h2>
+          <p>Batch-1 latency for a single 1024&times;1024 window of A4, after warm-up, with the recorded hardware.</p>
+        </div>
+        <div class="table-scroll">
+          <table id="latency-table"></table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p id="footer-meta"></p>
+      <p>Static page: no backend, no build step. Serve with <code>python3 -m http.server</code> from the repository root and open <code>/viewer/</code>.</p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

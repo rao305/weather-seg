@@ -83,3 +83,58 @@ def test_onnx_fp32_fp16_int8_export_and_ort_cpu_parity(tmp_path: Path) -> None:
     assert ort_bench["model_size_mb"] > 0.0
     assert pt_bench["p50_ms"] > 0.0
     assert pt_bench["param_count"] == count_parameters(wrapped)
+
+
+class _TinyLinearSeg(nn.Module):
+    """Small conv stem followed by a linear head, so the graph has a MatMul to quantize."""
+
+    def __init__(self, num_classes: int = NUM_CLASSES) -> None:
+        super().__init__()
+        self.stem = nn.Conv2d(3, 8, kernel_size=3, stride=2, padding=1)
+        self.head = nn.Linear(8, num_classes)
+
+    def forward(self, pixel_values: torch.Tensor) -> torch.Tensor:
+        feats = torch.relu(self.stem(pixel_values))
+        logits = self.head(feats.permute(0, 2, 3, 1))
+        return logits.permute(0, 3, 1, 2)
+
+
+def test_dynamic_int8_quantizes_matmul_weights(tmp_path: Path) -> None:
+    import onnx
+
+    from weather_seg.export import quantize_onnx_dynamic_int8
+
+    torch.manual_seed(0)
+    wrapped = SegmentationModelWrapper(
+        spec=MODEL_SPECS["segformer_b0"], model=_TinyLinearSeg().eval()
+    )
+    shape = (1, 3, 32, 32)
+    fp32_path = export_fp32_onnx(wrapped, tmp_path / "tiny_fp32.onnx", input_shape=shape)
+    int8_path = quantize_onnx_dynamic_int8(fp32_path, tmp_path / "tiny_int8_dynamic.onnx")
+    assert int8_path.is_file()
+
+    ops = [node.op_type for node in onnx.load(str(int8_path)).graph.node]
+    assert "MatMulInteger" in ops or "DynamicQuantizeMatMul" in ops
+    assert "ConvInteger" not in ops and "QLinearConv" not in ops
+
+    rng = np.random.default_rng(3)
+    sample = rng.standard_normal(shape).astype(np.float32)
+    with torch.no_grad():
+        pt_logits = wrapped(torch.from_numpy(sample)).numpy()
+    session = ort.InferenceSession(str(int8_path), providers=["CPUExecutionProvider"])
+    parity = check_onnx_parity(pt_logits, session.run(None, {"pixel_values": sample})[0])
+    assert parity["pixel_agreement_pct"] > 95.0
+
+
+def test_export_cli_int8_mode_defaults_to_dynamic() -> None:
+    import importlib.util
+
+    script = Path(__file__).resolve().parents[1] / "scripts" / "export_onnx.py"
+    spec = importlib.util.spec_from_file_location("export_onnx", script)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    base = ["--output-dir", "unused"]
+    assert module.parse_args(base).int8_mode == "dynamic"
+    assert module.parse_args([*base, "--int8-mode", "static"]).int8_mode == "static"

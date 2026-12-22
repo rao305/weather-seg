@@ -1,0 +1,1320 @@
+{
+  "schema_version": 1,
+  "image_width": 1024,
+  "overlay_alpha": 0.55,
+  "conditions": [
+    "fog",
+    "night",
+    "rain",
+    "snow",
+    "glare"
+  ],
+  "severities": [
+    {
+      "name": "clean",
+      "level": 0
+    },
+    {
+      "name": "mild",
+      "level": 1
+    },
+    {
+      "name": "moderate",
+      "level": 3
+    },
+    {
+      "name": "severe",
+      "level": 5
+    }
+  ],
+  "models": {
+    "a1": "A1 released SegFormer-B0",
+    "a4": "A4 weather aug + distillation"
+  },
+  "sweep": {
+    "scenes": [
+      27,
+      110,
+      455
+    ],
+    "samples": [
+      {
+        "scene_index": 27,
+        "image_id": "cityscapes_validation_00027",
+        "condition": "clean",
+        "severity": "clean",
+        "severity_level": 0,
+        "files": {
+          "rgb": "sweep/scene00027/clean_s0/rgb.jpg",
+          "gt": "sweep/scene00027/clean_s0/gt.png",
+          "a1": "sweep/scene00027/clean_s0/a1.png",
+          "a4": "sweep/scene00027/clean_s0/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 98.7939,
+            "miou": 52.761
+          },
+          "a4": {
+            "road_iou": 98.8396,
+            "miou": 63.4406
+          }
+        }
+      },
+      {
+        "scene_index": 27,
+        "image_id": "cityscapes_validation_00027",
+        "condition": "fog",
+        "severity": "mild",
+        "severity_level": 1,
+        "files": {
+          "rgb": "sweep/scene00027/fog_s1/rgb.jpg",
+          "gt": "sweep/scene00027/fog_s1/gt.png",
+          "a1": "sweep/scene00027/fog_s1/a1.png",
+          "a4": "sweep/scene00027/fog_s1/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 2.7783,
+            "miou": 12.7093
+          },
+          "a4": {
+            "road_iou": 98.4155,
+            "miou": 44.7853
+          }
+        }
+      },
+      {
+        "scene_index": 27,
+        "image_id": "cityscapes_validation_00027",
+        "condition": "fog",
+        "severity": "moderate",
+        "severity_level": 3,
+        "files": {
+          "rgb": "sweep/scene00027/fog_s3/rgb.jpg",
+          "gt": "sweep/scene00027/fog_s3/gt.png",
+          "a1": "sweep/scene00027/fog_s3/a1.png",
+          "a4": "sweep/scene00027/fog_s3/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 0.0,
+            "miou": 8.2629
+          },
+          "a4": {
+            "road_iou": 98.3514,
+            "miou": 43.0452
+          }
+        }
+      },
+      {
+        "scene_index": 27,
+        "image_id": "cityscapes_validation_00027",
+        "condition": "fog",
+        "severity": "severe",
+        "severity_level": 5,
+        "files": {
+          "rgb": "sweep/scene00027/fog_s5/rgb.jpg",
+          "gt": "sweep/scene00027/fog_s5/gt.png",
+          "a1": "sweep/scene00027/fog_s5/a1.png",
+          "a4": "sweep/scene00027/fog_s5/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 0.0,
+            "miou": 5.0475
+          },
+          "a4": {
+            "road_iou": 98.2868,
+            "miou": 40.8603
+          }
+        }
+      },
+      {
+        "scene_index": 27,
+        "image_id": "cityscapes_validation_00027",
+        "condition": "night",
+        "severity": "mild",
+        "severity_level": 1,
+        "files": {
+          "rgb": "sweep/scene00027/night_s1/rgb.jpg",
+          "gt": "sweep/scene00027/night_s1/gt.png",
+          "a1": "sweep/scene00027/night_s1/a1.png",
+          "a4": "sweep/scene00027/night_s1/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 85.2383,
+            "miou": 25.2394
+          },
+          "a4": {
+            "road_iou": 93.1819,
+            "miou": 45.6714
+          }
+        }
+      },
+      {
+        "scene_index": 27,
+        "image_id": "cityscapes_validation_00027",
+        "condition": "night",
+        "severity": "moderate",
+        "severity_level": 3,
+        "files": {
+          "rgb": "sweep/scene00027/night_s3/rgb.jpg",
+          "gt": "sweep/scene00027/night_s3/gt.png",
+          "a1": "sweep/scene00027/night_s3/a1.png",
+          "a4": "sweep/scene00027/night_s3/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 65.6609,
+            "miou": 19.8278
+          },
+          "a4": {
+            "road_iou": 81.1715,
+            "miou": 27.5108
+          }
+        }
+      },
+      {
+        "scene_index": 27,
+        "image_id": "cityscapes_validation_00027",
+        "condition": "night",
+        "severity": "severe",
+        "severity_level": 5,
+        "files": {
+          "rgb": "sweep/scene00027/night_s5/rgb.jpg",
+          "gt": "sweep/scene00027/night_s5/gt.png",
+          "a1": "sweep/scene00027/night_s5/a1.png",
+          "a4": "sweep/scene00027/night_s5/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 58.9894,
+            "miou": 11.7885
+          },
+          "a4": {
+            "road_iou": 75.0162,
+            "miou": 19.4482
+          }
+        }
+      },
+      {
+        "scene_index": 27,
+        "image_id": "cityscapes_validation_00027",
+        "condition": "rain",
+        "severity": "mild",
+        "severity_level": 1,
+        "files": {
+          "rgb": "sweep/scene00027/rain_s1/rgb.jpg",
+          "gt": "sweep/scene00027/rain_s1/gt.png",
+          "a1": "sweep/scene00027/rain_s1/a1.png",
+          "a4": "sweep/scene00027/rain_s1/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 98.916,
+            "miou": 53.0019
+          },
+          "a4": {
+            "road_iou": 98.958,
+            "miou": 61.9649
+          }
+        }
+      },
+      {
+        "scene_index": 27,
+        "image_id": "cityscapes_validation_00027",
+        "condition": "rain",
+        "severity": "moderate",
+        "severity_level": 3,
+        "files": {
+          "rgb": "sweep/scene00027/rain_s3/rgb.jpg",
+          "gt": "sweep/scene00027/rain_s3/gt.png",
+          "a1": "sweep/scene00027/rain_s3/a1.png",
+          "a4": "sweep/scene00027/rain_s3/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 98.9854,
+            "miou": 52.4378
+          },
+          "a4": {
+            "road_iou": 99.0497,
+            "miou": 56.6487
+          }
+        }
+      },
+      {
+        "scene_index": 27,
+        "image_id": "cityscapes_validation_00027",
+        "condition": "rain",
+        "severity": "severe",
+        "severity_level": 5,
+        "files": {
+          "rgb": "sweep/scene00027/rain_s5/rgb.jpg",
+          "gt": "sweep/scene00027/rain_s5/gt.png",
+          "a1": "sweep/scene00027/rain_s5/a1.png",
+          "a4": "sweep/scene00027/rain_s5/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 98.8739,
+            "miou": 41.5008
+          },
+          "a4": {
+            "road_iou": 98.9881,
+            "miou": 55.5704
+          }
+        }
+      },
+      {
+        "scene_index": 27,
+        "image_id": "cityscapes_validation_00027",
+        "condition": "snow",
+        "severity": "mild",
+        "severity_level": 1,
+        "files": {
+          "rgb": "sweep/scene00027/snow_s1/rgb.jpg",
+          "gt": "sweep/scene00027/snow_s1/gt.png",
+          "a1": "sweep/scene00027/snow_s1/a1.png",
+          "a4": "sweep/scene00027/snow_s1/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 98.7752,
+            "miou": 47.7714
+          },
+          "a4": {
+            "road_iou": 98.7681,
+            "miou": 53.7188
+          }
+        }
+      },
+      {
+        "scene_index": 27,
+        "image_id": "cityscapes_validation_00027",
+        "condition": "snow",
+        "severity": "moderate",
+        "severity_level": 3,
+        "files": {
+          "rgb": "sweep/scene00027/snow_s3/rgb.jpg",
+          "gt": "sweep/scene00027/snow_s3/gt.png",
+          "a1": "sweep/scene00027/snow_s3/a1.png",
+          "a4": "sweep/scene00027/snow_s3/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 98.8231,
+            "miou": 44.6495
+          },
+          "a4": {
+            "road_iou": 98.8071,
+            "miou": 53.7275
+          }
+        }
+      },
+      {
+        "scene_index": 27,
+        "image_id": "cityscapes_validation_00027",
+        "condition": "snow",
+        "severity": "severe",
+        "severity_level": 5,
+        "files": {
+          "rgb": "sweep/scene00027/snow_s5/rgb.jpg",
+          "gt": "sweep/scene00027/snow_s5/gt.png",
+          "a1": "sweep/scene00027/snow_s5/a1.png",
+          "a4": "sweep/scene00027/snow_s5/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 98.9766,
+            "miou": 44.4273
+          },
+          "a4": {
+            "road_iou": 98.9678,
+            "miou": 54.8922
+          }
+        }
+      },
+      {
+        "scene_index": 27,
+        "image_id": "cityscapes_validation_00027",
+        "condition": "glare",
+        "severity": "mild",
+        "severity_level": 1,
+        "files": {
+          "rgb": "sweep/scene00027/glare_s1/rgb.jpg",
+          "gt": "sweep/scene00027/glare_s1/gt.png",
+          "a1": "sweep/scene00027/glare_s1/a1.png",
+          "a4": "sweep/scene00027/glare_s1/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 98.1015,
+            "miou": 41.5502
+          },
+          "a4": {
+            "road_iou": 98.5636,
+            "miou": 51.1822
+          }
+        }
+      },
+      {
+        "scene_index": 27,
+        "image_id": "cityscapes_validation_00027",
+        "condition": "glare",
+        "severity": "moderate",
+        "severity_level": 3,
+        "files": {
+          "rgb": "sweep/scene00027/glare_s3/rgb.jpg",
+          "gt": "sweep/scene00027/glare_s3/gt.png",
+          "a1": "sweep/scene00027/glare_s3/a1.png",
+          "a4": "sweep/scene00027/glare_s3/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 97.9928,
+            "miou": 41.6865
+          },
+          "a4": {
+            "road_iou": 98.5007,
+            "miou": 52.7466
+          }
+        }
+      },
+      {
+        "scene_index": 27,
+        "image_id": "cityscapes_validation_00027",
+        "condition": "glare",
+        "severity": "severe",
+        "severity_level": 5,
+        "files": {
+          "rgb": "sweep/scene00027/glare_s5/rgb.jpg",
+          "gt": "sweep/scene00027/glare_s5/gt.png",
+          "a1": "sweep/scene00027/glare_s5/a1.png",
+          "a4": "sweep/scene00027/glare_s5/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 95.9415,
+            "miou": 42.7215
+          },
+          "a4": {
+            "road_iou": 98.3859,
+            "miou": 50.2201
+          }
+        }
+      },
+      {
+        "scene_index": 110,
+        "image_id": "cityscapes_validation_00110",
+        "condition": "clean",
+        "severity": "clean",
+        "severity_level": 0,
+        "files": {
+          "rgb": "sweep/scene00110/clean_s0/rgb.jpg",
+          "gt": "sweep/scene00110/clean_s0/gt.png",
+          "a1": "sweep/scene00110/clean_s0/a1.png",
+          "a4": "sweep/scene00110/clean_s0/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 98.4599,
+            "miou": 63.4578
+          },
+          "a4": {
+            "road_iou": 98.6166,
+            "miou": 67.1445
+          }
+        }
+      },
+      {
+        "scene_index": 110,
+        "image_id": "cityscapes_validation_00110",
+        "condition": "fog",
+        "severity": "mild",
+        "severity_level": 1,
+        "files": {
+          "rgb": "sweep/scene00110/fog_s1/rgb.jpg",
+          "gt": "sweep/scene00110/fog_s1/gt.png",
+          "a1": "sweep/scene00110/fog_s1/a1.png",
+          "a4": "sweep/scene00110/fog_s1/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 5.9533,
+            "miou": 31.5527
+          },
+          "a4": {
+            "road_iou": 93.237,
+            "miou": 57.2576
+          }
+        }
+      },
+      {
+        "scene_index": 110,
+        "image_id": "cityscapes_validation_00110",
+        "condition": "fog",
+        "severity": "moderate",
+        "severity_level": 3,
+        "files": {
+          "rgb": "sweep/scene00110/fog_s3/rgb.jpg",
+          "gt": "sweep/scene00110/fog_s3/gt.png",
+          "a1": "sweep/scene00110/fog_s3/a1.png",
+          "a4": "sweep/scene00110/fog_s3/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 0.0,
+            "miou": 28.6506
+          },
+          "a4": {
+            "road_iou": 92.2213,
+            "miou": 53.764
+          }
+        }
+      },
+      {
+        "scene_index": 110,
+        "image_id": "cityscapes_validation_00110",
+        "condition": "fog",
+        "severity": "severe",
+        "severity_level": 5,
+        "files": {
+          "rgb": "sweep/scene00110/fog_s5/rgb.jpg",
+          "gt": "sweep/scene00110/fog_s5/gt.png",
+          "a1": "sweep/scene00110/fog_s5/a1.png",
+          "a4": "sweep/scene00110/fog_s5/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 0.0,
+            "miou": 23.0726
+          },
+          "a4": {
+            "road_iou": 92.355,
+            "miou": 56.9753
+          }
+        }
+      },
+      {
+        "scene_index": 110,
+        "image_id": "cityscapes_validation_00110",
+        "condition": "night",
+        "severity": "mild",
+        "severity_level": 1,
+        "files": {
+          "rgb": "sweep/scene00110/night_s1/rgb.jpg",
+          "gt": "sweep/scene00110/night_s1/gt.png",
+          "a1": "sweep/scene00110/night_s1/a1.png",
+          "a4": "sweep/scene00110/night_s1/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 82.1959,
+            "miou": 51.3903
+          },
+          "a4": {
+            "road_iou": 88.6015,
+            "miou": 51.6409
+          }
+        }
+      },
+      {
+        "scene_index": 110,
+        "image_id": "cityscapes_validation_00110",
+        "condition": "night",
+        "severity": "moderate",
+        "severity_level": 3,
+        "files": {
+          "rgb": "sweep/scene00110/night_s3/rgb.jpg",
+          "gt": "sweep/scene00110/night_s3/gt.png",
+          "a1": "sweep/scene00110/night_s3/a1.png",
+          "a4": "sweep/scene00110/night_s3/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 52.6555,
+            "miou": 16.665
+          },
+          "a4": {
+            "road_iou": 75.7096,
+            "miou": 24.3726
+          }
+        }
+      },
+      {
+        "scene_index": 110,
+        "image_id": "cityscapes_validation_00110",
+        "condition": "night",
+        "severity": "severe",
+        "severity_level": 5,
+        "files": {
+          "rgb": "sweep/scene00110/night_s5/rgb.jpg",
+          "gt": "sweep/scene00110/night_s5/gt.png",
+          "a1": "sweep/scene00110/night_s5/a1.png",
+          "a4": "sweep/scene00110/night_s5/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 40.6216,
+            "miou": 5.7529
+          },
+          "a4": {
+            "road_iou": 71.541,
+            "miou": 13.5104
+          }
+        }
+      },
+      {
+        "scene_index": 110,
+        "image_id": "cityscapes_validation_00110",
+        "condition": "rain",
+        "severity": "mild",
+        "severity_level": 1,
+        "files": {
+          "rgb": "sweep/scene00110/rain_s1/rgb.jpg",
+          "gt": "sweep/scene00110/rain_s1/gt.png",
+          "a1": "sweep/scene00110/rain_s1/a1.png",
+          "a4": "sweep/scene00110/rain_s1/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 97.8665,
+            "miou": 62.5441
+          },
+          "a4": {
+            "road_iou": 98.1566,
+            "miou": 66.6392
+          }
+        }
+      },
+      {
+        "scene_index": 110,
+        "image_id": "cityscapes_validation_00110",
+        "condition": "rain",
+        "severity": "moderate",
+        "severity_level": 3,
+        "files": {
+          "rgb": "sweep/scene00110/rain_s3/rgb.jpg",
+          "gt": "sweep/scene00110/rain_s3/gt.png",
+          "a1": "sweep/scene00110/rain_s3/a1.png",
+          "a4": "sweep/scene00110/rain_s3/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 97.628,
+            "miou": 63.6669
+          },
+          "a4": {
+            "road_iou": 98.2998,
+            "miou": 61.8571
+          }
+        }
+      },
+      {
+        "scene_index": 110,
+        "image_id": "cityscapes_validation_00110",
+        "condition": "rain",
+        "severity": "severe",
+        "severity_level": 5,
+        "files": {
+          "rgb": "sweep/scene00110/rain_s5/rgb.jpg",
+          "gt": "sweep/scene00110/rain_s5/gt.png",
+          "a1": "sweep/scene00110/rain_s5/a1.png",
+          "a4": "sweep/scene00110/rain_s5/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 95.0681,
+            "miou": 55.3813
+          },
+          "a4": {
+            "road_iou": 98.1296,
+            "miou": 60.7755
+          }
+        }
+      },
+      {
+        "scene_index": 110,
+        "image_id": "cityscapes_validation_00110",
+        "condition": "snow",
+        "severity": "mild",
+        "severity_level": 1,
+        "files": {
+          "rgb": "sweep/scene00110/snow_s1/rgb.jpg",
+          "gt": "sweep/scene00110/snow_s1/gt.png",
+          "a1": "sweep/scene00110/snow_s1/a1.png",
+          "a4": "sweep/scene00110/snow_s1/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 98.0093,
+            "miou": 61.1801
+          },
+          "a4": {
+            "road_iou": 98.203,
+            "miou": 60.7624
+          }
+        }
+      },
+      {
+        "scene_index": 110,
+        "image_id": "cityscapes_validation_00110",
+        "condition": "snow",
+        "severity": "moderate",
+        "severity_level": 3,
+        "files": {
+          "rgb": "sweep/scene00110/snow_s3/rgb.jpg",
+          "gt": "sweep/scene00110/snow_s3/gt.png",
+          "a1": "sweep/scene00110/snow_s3/a1.png",
+          "a4": "sweep/scene00110/snow_s3/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 97.6788,
+            "miou": 60.7739
+          },
+          "a4": {
+            "road_iou": 98.4631,
+            "miou": 60.9981
+          }
+        }
+      },
+      {
+        "scene_index": 110,
+        "image_id": "cityscapes_validation_00110",
+        "condition": "snow",
+        "severity": "severe",
+        "severity_level": 5,
+        "files": {
+          "rgb": "sweep/scene00110/snow_s5/rgb.jpg",
+          "gt": "sweep/scene00110/snow_s5/gt.png",
+          "a1": "sweep/scene00110/snow_s5/a1.png",
+          "a4": "sweep/scene00110/snow_s5/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 96.9242,
+            "miou": 51.4482
+          },
+          "a4": {
+            "road_iou": 98.419,
+            "miou": 54.6928
+          }
+        }
+      },
+      {
+        "scene_index": 110,
+        "image_id": "cityscapes_validation_00110",
+        "condition": "glare",
+        "severity": "mild",
+        "severity_level": 1,
+        "files": {
+          "rgb": "sweep/scene00110/glare_s1/rgb.jpg",
+          "gt": "sweep/scene00110/glare_s1/gt.png",
+          "a1": "sweep/scene00110/glare_s1/a1.png",
+          "a4": "sweep/scene00110/glare_s1/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 98.2458,
+            "miou": 61.9437
+          },
+          "a4": {
+            "road_iou": 98.5524,
+            "miou": 67.6662
+          }
+        }
+      },
+      {
+        "scene_index": 110,
+        "image_id": "cityscapes_validation_00110",
+        "condition": "glare",
+        "severity": "moderate",
+        "severity_level": 3,
+        "files": {
+          "rgb": "sweep/scene00110/glare_s3/rgb.jpg",
+          "gt": "sweep/scene00110/glare_s3/gt.png",
+          "a1": "sweep/scene00110/glare_s3/a1.png",
+          "a4": "sweep/scene00110/glare_s3/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 97.7977,
+            "miou": 60.6423
+          },
+          "a4": {
+            "road_iou": 98.5077,
+            "miou": 65.4131
+          }
+        }
+      },
+      {
+        "scene_index": 110,
+        "image_id": "cityscapes_validation_00110",
+        "condition": "glare",
+        "severity": "severe",
+        "severity_level": 5,
+        "files": {
+          "rgb": "sweep/scene00110/glare_s5/rgb.jpg",
+          "gt": "sweep/scene00110/glare_s5/gt.png",
+          "a1": "sweep/scene00110/glare_s5/a1.png",
+          "a4": "sweep/scene00110/glare_s5/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 96.7357,
+            "miou": 57.0488
+          },
+          "a4": {
+            "road_iou": 98.3748,
+            "miou": 65.3508
+          }
+        }
+      },
+      {
+        "scene_index": 455,
+        "image_id": "cityscapes_validation_00455",
+        "condition": "clean",
+        "severity": "clean",
+        "severity_level": 0,
+        "files": {
+          "rgb": "sweep/scene00455/clean_s0/rgb.jpg",
+          "gt": "sweep/scene00455/clean_s0/gt.png",
+          "a1": "sweep/scene00455/clean_s0/a1.png",
+          "a4": "sweep/scene00455/clean_s0/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 99.5276,
+            "miou": 63.9909
+          },
+          "a4": {
+            "road_iou": 99.4152,
+            "miou": 63.2918
+          }
+        }
+      },
+      {
+        "scene_index": 455,
+        "image_id": "cityscapes_validation_00455",
+        "condition": "fog",
+        "severity": "mild",
+        "severity_level": 1,
+        "files": {
+          "rgb": "sweep/scene00455/fog_s1/rgb.jpg",
+          "gt": "sweep/scene00455/fog_s1/gt.png",
+          "a1": "sweep/scene00455/fog_s1/a1.png",
+          "a4": "sweep/scene00455/fog_s1/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 21.1884,
+            "miou": 27.1667
+          },
+          "a4": {
+            "road_iou": 98.2645,
+            "miou": 38.4492
+          }
+        }
+      },
+      {
+        "scene_index": 455,
+        "image_id": "cityscapes_validation_00455",
+        "condition": "fog",
+        "severity": "moderate",
+        "severity_level": 3,
+        "files": {
+          "rgb": "sweep/scene00455/fog_s3/rgb.jpg",
+          "gt": "sweep/scene00455/fog_s3/gt.png",
+          "a1": "sweep/scene00455/fog_s3/a1.png",
+          "a4": "sweep/scene00455/fog_s3/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 0.0008,
+            "miou": 12.3942
+          },
+          "a4": {
+            "road_iou": 98.443,
+            "miou": 39.2085
+          }
+        }
+      },
+      {
+        "scene_index": 455,
+        "image_id": "cityscapes_validation_00455",
+        "condition": "fog",
+        "severity": "severe",
+        "severity_level": 5,
+        "files": {
+          "rgb": "sweep/scene00455/fog_s5/rgb.jpg",
+          "gt": "sweep/scene00455/fog_s5/gt.png",
+          "a1": "sweep/scene00455/fog_s5/a1.png",
+          "a4": "sweep/scene00455/fog_s5/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 0.0,
+            "miou": 3.871
+          },
+          "a4": {
+            "road_iou": 98.0659,
+            "miou": 37.3534
+          }
+        }
+      },
+      {
+        "scene_index": 455,
+        "image_id": "cityscapes_validation_00455",
+        "condition": "night",
+        "severity": "mild",
+        "severity_level": 1,
+        "files": {
+          "rgb": "sweep/scene00455/night_s1/rgb.jpg",
+          "gt": "sweep/scene00455/night_s1/gt.png",
+          "a1": "sweep/scene00455/night_s1/a1.png",
+          "a4": "sweep/scene00455/night_s1/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 74.639,
+            "miou": 22.8409
+          },
+          "a4": {
+            "road_iou": 91.0173,
+            "miou": 30.7995
+          }
+        }
+      },
+      {
+        "scene_index": 455,
+        "image_id": "cityscapes_validation_00455",
+        "condition": "night",
+        "severity": "moderate",
+        "severity_level": 3,
+        "files": {
+          "rgb": "sweep/scene00455/night_s3/rgb.jpg",
+          "gt": "sweep/scene00455/night_s3/gt.png",
+          "a1": "sweep/scene00455/night_s3/a1.png",
+          "a4": "sweep/scene00455/night_s3/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 52.6501,
+            "miou": 7.5039
+          },
+          "a4": {
+            "road_iou": 75.3777,
+            "miou": 21.4724
+          }
+        }
+      },
+      {
+        "scene_index": 455,
+        "image_id": "cityscapes_validation_00455",
+        "condition": "night",
+        "severity": "severe",
+        "severity_level": 5,
+        "files": {
+          "rgb": "sweep/scene00455/night_s5/rgb.jpg",
+          "gt": "sweep/scene00455/night_s5/gt.png",
+          "a1": "sweep/scene00455/night_s5/a1.png",
+          "a4": "sweep/scene00455/night_s5/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 48.2581,
+            "miou": 3.3314
+          },
+          "a4": {
+            "road_iou": 66.5634,
+            "miou": 11.9007
+          }
+        }
+      },
+      {
+        "scene_index": 455,
+        "image_id": "cityscapes_validation_00455",
+        "condition": "rain",
+        "severity": "mild",
+        "severity_level": 1,
+        "files": {
+          "rgb": "sweep/scene00455/rain_s1/rgb.jpg",
+          "gt": "sweep/scene00455/rain_s1/gt.png",
+          "a1": "sweep/scene00455/rain_s1/a1.png",
+          "a4": "sweep/scene00455/rain_s1/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 99.5002,
+            "miou": 59.3297
+          },
+          "a4": {
+            "road_iou": 99.345,
+            "miou": 61.9177
+          }
+        }
+      },
+      {
+        "scene_index": 455,
+        "image_id": "cityscapes_validation_00455",
+        "condition": "rain",
+        "severity": "moderate",
+        "severity_level": 3,
+        "files": {
+          "rgb": "sweep/scene00455/rain_s3/rgb.jpg",
+          "gt": "sweep/scene00455/rain_s3/gt.png",
+          "a1": "sweep/scene00455/rain_s3/a1.png",
+          "a4": "sweep/scene00455/rain_s3/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 99.2661,
+            "miou": 55.4304
+          },
+          "a4": {
+            "road_iou": 99.1017,
+            "miou": 60.5548
+          }
+        }
+      },
+      {
+        "scene_index": 455,
+        "image_id": "cityscapes_validation_00455",
+        "condition": "rain",
+        "severity": "severe",
+        "severity_level": 5,
+        "files": {
+          "rgb": "sweep/scene00455/rain_s5/rgb.jpg",
+          "gt": "sweep/scene00455/rain_s5/gt.png",
+          "a1": "sweep/scene00455/rain_s5/a1.png",
+          "a4": "sweep/scene00455/rain_s5/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 98.9097,
+            "miou": 45.7576
+          },
+          "a4": {
+            "road_iou": 98.8763,
+            "miou": 52.2194
+          }
+        }
+      },
+      {
+        "scene_index": 455,
+        "image_id": "cityscapes_validation_00455",
+        "condition": "snow",
+        "severity": "mild",
+        "severity_level": 1,
+        "files": {
+          "rgb": "sweep/scene00455/snow_s1/rgb.jpg",
+          "gt": "sweep/scene00455/snow_s1/gt.png",
+          "a1": "sweep/scene00455/snow_s1/a1.png",
+          "a4": "sweep/scene00455/snow_s1/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 99.5423,
+            "miou": 68.3406
+          },
+          "a4": {
+            "road_iou": 99.4406,
+            "miou": 67.4663
+          }
+        }
+      },
+      {
+        "scene_index": 455,
+        "image_id": "cityscapes_validation_00455",
+        "condition": "snow",
+        "severity": "moderate",
+        "severity_level": 3,
+        "files": {
+          "rgb": "sweep/scene00455/snow_s3/rgb.jpg",
+          "gt": "sweep/scene00455/snow_s3/gt.png",
+          "a1": "sweep/scene00455/snow_s3/a1.png",
+          "a4": "sweep/scene00455/snow_s3/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 99.548,
+            "miou": 68.6919
+          },
+          "a4": {
+            "road_iou": 99.5016,
+            "miou": 67.1537
+          }
+        }
+      },
+      {
+        "scene_index": 455,
+        "image_id": "cityscapes_validation_00455",
+        "condition": "snow",
+        "severity": "severe",
+        "severity_level": 5,
+        "files": {
+          "rgb": "sweep/scene00455/snow_s5/rgb.jpg",
+          "gt": "sweep/scene00455/snow_s5/gt.png",
+          "a1": "sweep/scene00455/snow_s5/a1.png",
+          "a4": "sweep/scene00455/snow_s5/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 99.5533,
+            "miou": 66.5834
+          },
+          "a4": {
+            "road_iou": 99.4138,
+            "miou": 67.0223
+          }
+        }
+      },
+      {
+        "scene_index": 455,
+        "image_id": "cityscapes_validation_00455",
+        "condition": "glare",
+        "severity": "mild",
+        "severity_level": 1,
+        "files": {
+          "rgb": "sweep/scene00455/glare_s1/rgb.jpg",
+          "gt": "sweep/scene00455/glare_s1/gt.png",
+          "a1": "sweep/scene00455/glare_s1/a1.png",
+          "a4": "sweep/scene00455/glare_s1/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 99.5263,
+            "miou": 63.7863
+          },
+          "a4": {
+            "road_iou": 99.4137,
+            "miou": 63.2667
+          }
+        }
+      },
+      {
+        "scene_index": 455,
+        "image_id": "cityscapes_validation_00455",
+        "condition": "glare",
+        "severity": "moderate",
+        "severity_level": 3,
+        "files": {
+          "rgb": "sweep/scene00455/glare_s3/rgb.jpg",
+          "gt": "sweep/scene00455/glare_s3/gt.png",
+          "a1": "sweep/scene00455/glare_s3/a1.png",
+          "a4": "sweep/scene00455/glare_s3/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 99.4638,
+            "miou": 62.1428
+          },
+          "a4": {
+            "road_iou": 99.3382,
+            "miou": 62.1037
+          }
+        }
+      },
+      {
+        "scene_index": 455,
+        "image_id": "cityscapes_validation_00455",
+        "condition": "glare",
+        "severity": "severe",
+        "severity_level": 5,
+        "files": {
+          "rgb": "sweep/scene00455/glare_s5/rgb.jpg",
+          "gt": "sweep/scene00455/glare_s5/gt.png",
+          "a1": "sweep/scene00455/glare_s5/a1.png",
+          "a4": "sweep/scene00455/glare_s5/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 98.8829,
+            "miou": 50.8183
+          },
+          "a4": {
+            "road_iou": 99.1114,
+            "miou": 59.7067
+          }
+        }
+      }
+    ]
+  },
+  "bdd100k": {
+    "num_candidates_scored": 200,
+    "samples": [
+      {
+        "index": 291,
+        "image_id": "8dd5f9b7-00000000",
+        "slice": "low_light",
+        "category": "low_light_win",
+        "note": "Low-light frame where A4 road IoU is +57.1 points vs A1 (77.2 vs 20.1).",
+        "files": {
+          "rgb": "bdd100k/low_light_win_00291/rgb.jpg",
+          "gt": "bdd100k/low_light_win_00291/gt.png",
+          "a1": "bdd100k/low_light_win_00291/a1.png",
+          "a4": "bdd100k/low_light_win_00291/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 20.0642,
+            "miou": 14.8861
+          },
+          "a4": {
+            "road_iou": 77.1746,
+            "miou": 27.2586
+          }
+        },
+        "road_iou_delta_a4_minus_a1": 57.1104
+      },
+      {
+        "index": 437,
+        "image_id": "972dccc9-00000000",
+        "slice": "low_light",
+        "category": "low_light_win",
+        "note": "Low-light frame where A4 road IoU is +29.9 points vs A1 (71.7 vs 41.8).",
+        "files": {
+          "rgb": "bdd100k/low_light_win_00437/rgb.jpg",
+          "gt": "bdd100k/low_light_win_00437/gt.png",
+          "a1": "bdd100k/low_light_win_00437/a1.png",
+          "a4": "bdd100k/low_light_win_00437/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 41.8237,
+            "miou": 16.8082
+          },
+          "a4": {
+            "road_iou": 71.7468,
+            "miou": 30.8535
+          }
+        },
+        "road_iou_delta_a4_minus_a1": 29.9231
+      },
+      {
+        "index": 176,
+        "image_id": "879b4c0b-95afdfcf",
+        "slice": "low_light",
+        "category": "low_light_win",
+        "note": "Low-light frame where A4 road IoU is +26.0 points vs A1 (63.6 vs 37.6).",
+        "files": {
+          "rgb": "bdd100k/low_light_win_00176/rgb.jpg",
+          "gt": "bdd100k/low_light_win_00176/gt.png",
+          "a1": "bdd100k/low_light_win_00176/a1.png",
+          "a4": "bdd100k/low_light_win_00176/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 37.6053,
+            "miou": 13.2652
+          },
+          "a4": {
+            "road_iou": 63.6103,
+            "miou": 19.6403
+          }
+        },
+        "road_iou_delta_a4_minus_a1": 26.005
+      },
+      {
+        "index": 231,
+        "image_id": "8b4c6631-b27e8388",
+        "slice": "low_light",
+        "category": "low_light_win",
+        "note": "Low-light frame where A4 road IoU is +22.3 points vs A1 (87.9 vs 65.6).",
+        "files": {
+          "rgb": "bdd100k/low_light_win_00231/rgb.jpg",
+          "gt": "bdd100k/low_light_win_00231/gt.png",
+          "a1": "bdd100k/low_light_win_00231/a1.png",
+          "a4": "bdd100k/low_light_win_00231/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 65.6414,
+            "miou": 13.8301
+          },
+          "a4": {
+            "road_iou": 87.914,
+            "miou": 21.0295
+          }
+        },
+        "road_iou_delta_a4_minus_a1": 22.2726
+      },
+      {
+        "index": 432,
+        "image_id": "96dd1db0-e186788a",
+        "slice": "daytime",
+        "category": "a4_failure",
+        "note": "Failure case: A4 road IoU is 2.0, 8.6 points below A1 on this daytime frame.",
+        "files": {
+          "rgb": "bdd100k/a4_failure_00432/rgb.jpg",
+          "gt": "bdd100k/a4_failure_00432/gt.png",
+          "a1": "bdd100k/a4_failure_00432/a1.png",
+          "a4": "bdd100k/a4_failure_00432/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 10.5822,
+            "miou": 26.8812
+          },
+          "a4": {
+            "road_iou": 1.9821,
+            "miou": 27.0386
+          }
+        },
+        "road_iou_delta_a4_minus_a1": -8.6001
+      },
+      {
+        "index": 226,
+        "image_id": "8b29a9bc-dbbec50c",
+        "slice": "daytime",
+        "category": "a4_failure",
+        "note": "Failure case: A4 road IoU is 6.1, 7.9 points below A1 on this daytime frame.",
+        "files": {
+          "rgb": "bdd100k/a4_failure_00226/rgb.jpg",
+          "gt": "bdd100k/a4_failure_00226/gt.png",
+          "a1": "bdd100k/a4_failure_00226/a1.png",
+          "a4": "bdd100k/a4_failure_00226/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 14.0087,
+            "miou": 27.9452
+          },
+          "a4": {
+            "road_iou": 6.0926,
+            "miou": 29.3404
+          }
+        },
+        "road_iou_delta_a4_minus_a1": -7.9161
+      },
+      {
+        "index": 10,
+        "image_id": "7d6eb8b3-208131ff",
+        "slice": "daytime",
+        "category": "a4_failure",
+        "note": "Failure case: A4 road IoU is 32.6, 7.6 points below A1 on this daytime frame.",
+        "files": {
+          "rgb": "bdd100k/a4_failure_00010/rgb.jpg",
+          "gt": "bdd100k/a4_failure_00010/gt.png",
+          "a1": "bdd100k/a4_failure_00010/a1.png",
+          "a4": "bdd100k/a4_failure_00010/a4.png"
+        },
+        "metrics": {
+          "a1": {
+            "road_iou": 40.1974,
+            "miou": 10.8884
+          },
+          "a4": {
+            "road_iou": 32.5588,
+            "miou": 13.2019
+          }
+        },
+        "road_iou_delta_a4_minus_a1": -7.6386
+      }
+    ]
+  }
+}

@@ -19,6 +19,7 @@ from onnxruntime.quantization import (
     CalibrationDataReader,
     QuantFormat,
     QuantType,
+    quantize_dynamic,
     quantize_static,
 )
 
@@ -112,6 +113,30 @@ def quantize_onnx_static_int8(
         weight_type=QuantType.QInt8,
         per_channel=per_channel,
         op_types_to_quantize=op_types_to_quantize,
+    )
+    onnx.checker.check_model(onnx.load(str(out_path)))
+    return out_path
+
+
+def quantize_onnx_dynamic_int8(
+    fp32_path: str | Path,
+    int8_path: str | Path,
+    per_channel: bool = True,
+) -> Path:
+    """Run dynamic INT8 quantization of MatMul/Gemm weights with QInt8, keeping activations FP32.
+
+    Static QDQ quantization of the attention score and context MatMuls in SegFormer
+    collapses accuracy on dark (night) frames, so only the constant-weight MatMuls
+    and Gemms are quantized here; Conv weights stay FP32.
+    """
+    out_path = Path(int8_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    quantize_dynamic(
+        model_input=str(fp32_path),
+        model_output=str(out_path),
+        weight_type=QuantType.QInt8,
+        per_channel=per_channel,
+        op_types_to_quantize=["MatMul", "Gemm"],
     )
     onnx.checker.check_model(onnx.load(str(out_path)))
     return out_path

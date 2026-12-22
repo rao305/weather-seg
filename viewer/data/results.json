@@ -1,0 +1,2781 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-22T08:08:28Z",
+  "sources": [
+    "day1/eomt_large_cityscapes_clean.json",
+    "day1/mask2former_swin_l_cityscapes_clean.json",
+    "day1/segformer_b0_cityscapes_clean.json",
+    "day1/segformer_b5_cityscapes_clean.json",
+    "day2/A2_cityscapes_clean.json",
+    "day2/A3_cityscapes_clean.json",
+    "day2/A4_cityscapes_clean.json",
+    "day2/bdd100k/A1_bdd100k_val.json",
+    "day2/bdd100k/A2_bdd100k_val.json",
+    "day2/bdd100k/A3_bdd100k_val.json",
+    "day2/bdd100k/A4_bdd100k_val.json",
+    "day2/bdd100k/eomt_large_bdd100k_val.json",
+    "day2/bdd100k/mask2former_swin_l_bdd100k_val.json",
+    "day2/bdd100k/segformer_b5_bdd100k_val.json",
+    "day2/weather_sweep/A1_cityscapes_sweep_n100.json",
+    "day2/weather_sweep/A2_cityscapes_sweep_n100.json",
+    "day2/weather_sweep/A3_cityscapes_sweep_n100.json",
+    "day2/weather_sweep/A4_cityscapes_sweep_n100.json",
+    "day2/weather_sweep/eomt_large_cityscapes_sweep_n100.json",
+    "day2/weather_sweep/mask2former_swin_l_cityscapes_sweep_n100.json",
+    "day2/weather_sweep/segformer_b5_cityscapes_sweep_n100.json",
+    "day3/bench/b0_ort_cpu_int8.json",
+    "day3/bench/b0_ort_cuda_fp16.json",
+    "day3/bench/b0_pt_cpu_fp32.json",
+    "day3/bench/b0_pt_cuda_fp32.json",
+    "day3/onnx/export_summary.json",
+    "day3/onnx_eval/fp16_bdd100k_val.json",
+    "day3/onnx_eval/fp16_cityscapes_clean.json",
+    "day3/onnx_eval/int8_bdd100k_val.json",
+    "day3/onnx_eval/int8_cityscapes_sweep_n100.json"
+  ],
+  "pending": [],
+  "protocol": {
+    "sweep_conditions": [
+      "fog",
+      "night",
+      "rain",
+      "snow",
+      "glare"
+    ],
+    "sweep_severities": {
+      "mild": 1,
+      "moderate": 3,
+      "severe": 5
+    },
+    "sweep_images_per_cell": [
+      100
+    ],
+    "low_light_slice": "darkest 20% of BDD100K val by mean BT.601 luminance",
+    "published_clean_miou": {
+      "segformer_b0": {
+        "miou": 76.2,
+        "source": "SegFormer paper (arXiv:2105.15203), Table 1, Cityscapes val"
+      },
+      "segformer_b5": {
+        "miou": 82.4,
+        "source": "SegFormer paper (arXiv:2105.15203), Table 1, Cityscapes val"
+      },
+      "mask2former_swin_l": {
+        "miou": 83.3,
+        "source": "Mask2Former model zoo, Cityscapes semantic, Swin-L (IN21k)"
+      },
+      "eomt_large": {
+        "miou": 84.2,
+        "source": "EoMT paper (arXiv:2503.19108), Table 5, ViT-L, 1024"
+      }
+    }
+  },
+  "models": [
+    {
+      "id": "A1",
+      "label": "A1: Released SegFormer-B0",
+      "short": "A1 B0",
+      "family": "SegFormer",
+      "base_model": "segformer_b0",
+      "description": "Released nvidia/segformer-b0-finetuned-cityscapes-1024-1024, evaluated as-is.",
+      "training": "None (released checkpoint)",
+      "params": 3719027,
+      "clean_cityscapes": {
+        "miou": 76.1902,
+        "road_iou": 97.9955,
+        "road_sidewalk_iou": 98.5986,
+        "num_images": 500,
+        "source": "day1/segformer_b0_cityscapes_clean.json",
+        "amp": "fp32"
+      },
+      "bdd100k": {
+        "overall": {
+          "miou": 43.0353,
+          "road_iou": 85.8674,
+          "road_sidewalk_iou": 88.3972,
+          "num_images": 1000
+        },
+        "low_light": {
+          "miou": 33.4437,
+          "road_iou": 81.9065,
+          "road_sidewalk_iou": 85.796,
+          "num_images": 200
+        },
+        "daytime": {
+          "miou": 45.2234,
+          "road_iou": 86.8023,
+          "road_sidewalk_iou": 89.019,
+          "num_images": 800
+        },
+        "source": "day2/bdd100k/A1_bdd100k_val.json"
+      },
+      "weather_sweep": {
+        "source": "day2/weather_sweep/A1_cityscapes_sweep_n100.json",
+        "complete": true,
+        "num_images": 100,
+        "num_total": 500,
+        "sweep_seed": 2026,
+        "mean_miou": 49.1317,
+        "mean_road_iou": 71.5064,
+        "conditions": {
+          "fog": {
+            "mild": {
+              "miou": 30.5849,
+              "road_iou": 35.8471,
+              "road_sidewalk_iou": 49.0048,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 20.3512,
+              "road_iou": 1.2009,
+              "road_sidewalk_iou": 9.8905,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 11.3744,
+              "road_iou": 0.0922,
+              "road_sidewalk_iou": 2.253,
+              "num_images": 100
+            },
+            "mean_miou": 20.7702,
+            "mean_road_iou": 12.3801
+          },
+          "night": {
+            "mild": {
+              "miou": 38.7563,
+              "road_iou": 81.8633,
+              "road_sidewalk_iou": 87.0635,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 12.3078,
+              "road_iou": 46.3297,
+              "road_sidewalk_iou": 52.6402,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 6.4251,
+              "road_iou": 40.8189,
+              "road_sidewalk_iou": 46.693,
+              "num_images": 100
+            },
+            "mean_miou": 19.1631,
+            "mean_road_iou": 56.3373
+          },
+          "rain": {
+            "mild": {
+              "miou": 73.4957,
+              "road_iou": 97.9434,
+              "road_sidewalk_iou": 98.4804,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 70.1365,
+              "road_iou": 96.9002,
+              "road_sidewalk_iou": 97.9475,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 60.3278,
+              "road_iou": 93.4417,
+              "road_sidewalk_iou": 95.1353,
+              "num_images": 100
+            },
+            "mean_miou": 67.9867,
+            "mean_road_iou": 96.0951
+          },
+          "snow": {
+            "mild": {
+              "miou": 72.4178,
+              "road_iou": 97.1481,
+              "road_sidewalk_iou": 98.4084,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 71.3334,
+              "road_iou": 96.8916,
+              "road_sidewalk_iou": 98.1766,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 69.6734,
+              "road_iou": 96.0513,
+              "road_sidewalk_iou": 97.7118,
+              "num_images": 100
+            },
+            "mean_miou": 71.1415,
+            "mean_road_iou": 96.697
+          },
+          "glare": {
+            "mild": {
+              "miou": 71.3157,
+              "road_iou": 97.5344,
+              "road_sidewalk_iou": 98.2233,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 68.2023,
+              "road_iou": 96.7884,
+              "road_sidewalk_iou": 97.5586,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 60.2738,
+              "road_iou": 93.7444,
+              "road_sidewalk_iou": 95.304,
+              "num_images": 100
+            },
+            "mean_miou": 66.5973,
+            "mean_road_iou": 96.0224
+          }
+        },
+        "drop_vs_clean": {
+          "clean_score": 76.1902,
+          "adverse_score": 49.1317,
+          "absolute_drop": 27.0585,
+          "relative_drop_pct": 35.5144
+        }
+      },
+      "weather_sweep_drop": {
+        "clean_score": 76.1902,
+        "adverse_score": 49.1317,
+        "absolute_drop": 27.0585,
+        "relative_drop_pct": 35.5144
+      },
+      "bdd_shift_drop": {
+        "clean_score": 76.1902,
+        "adverse_score": 43.0353,
+        "absolute_drop": 33.1549,
+        "relative_drop_pct": 43.516
+      },
+      "training_run": null
+    },
+    {
+      "id": "A2",
+      "label": "A2: B0 fine-tuned, no weather aug",
+      "short": "A2",
+      "family": "SegFormer",
+      "base_model": "segformer_b0",
+      "description": "SegFormer-B0 fine-tuned on Cityscapes train with standard augmentation only.",
+      "training": "Cityscapes fine-tune, no adverse-weather augmentation",
+      "params": 3719027,
+      "clean_cityscapes": {
+        "miou": 76.3107,
+        "road_iou": 98.1229,
+        "road_sidewalk_iou": 98.6118,
+        "num_images": 500,
+        "source": "day2/A2_cityscapes_clean.json",
+        "amp": "bf16"
+      },
+      "bdd100k": {
+        "overall": {
+          "miou": 42.8013,
+          "road_iou": 86.7747,
+          "road_sidewalk_iou": 89.2048,
+          "num_images": 1000
+        },
+        "low_light": {
+          "miou": 32.8768,
+          "road_iou": 82.3737,
+          "road_sidewalk_iou": 85.5666,
+          "num_images": 200
+        },
+        "daytime": {
+          "miou": 45.2179,
+          "road_iou": 87.8199,
+          "road_sidewalk_iou": 90.0793,
+          "num_images": 800
+        },
+        "source": "day2/bdd100k/A2_bdd100k_val.json"
+      },
+      "weather_sweep": {
+        "source": "day2/weather_sweep/A2_cityscapes_sweep_n100.json",
+        "complete": true,
+        "num_images": 100,
+        "num_total": 500,
+        "sweep_seed": 2026,
+        "mean_miou": 48.1751,
+        "mean_road_iou": 73.2963,
+        "conditions": {
+          "fog": {
+            "mild": {
+              "miou": 28.2969,
+              "road_iou": 61.8783,
+              "road_sidewalk_iou": 69.8545,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 16.8416,
+              "road_iou": 6.948,
+              "road_sidewalk_iou": 13.6635,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 9.1255,
+              "road_iou": 0.3698,
+              "road_sidewalk_iou": 2.3948,
+              "num_images": 100
+            },
+            "mean_miou": 18.088,
+            "mean_road_iou": 23.0654
+          },
+          "night": {
+            "mild": {
+              "miou": 39.1866,
+              "road_iou": 80.0192,
+              "road_sidewalk_iou": 84.7594,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 11.676,
+              "road_iou": 44.533,
+              "road_sidewalk_iou": 50.6149,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 5.9214,
+              "road_iou": 39.7804,
+              "road_sidewalk_iou": 45.5296,
+              "num_images": 100
+            },
+            "mean_miou": 18.928,
+            "mean_road_iou": 54.7775
+          },
+          "rain": {
+            "mild": {
+              "miou": 73.3772,
+              "road_iou": 98.0545,
+              "road_sidewalk_iou": 98.4795,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 69.3978,
+              "road_iou": 96.9584,
+              "road_sidewalk_iou": 97.9619,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 59.4976,
+              "road_iou": 93.64,
+              "road_sidewalk_iou": 95.2701,
+              "num_images": 100
+            },
+            "mean_miou": 67.4242,
+            "mean_road_iou": 96.2176
+          },
+          "snow": {
+            "mild": {
+              "miou": 71.9022,
+              "road_iou": 96.9954,
+              "road_sidewalk_iou": 98.3823,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 70.098,
+              "road_iou": 96.5198,
+              "road_sidewalk_iou": 98.2066,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 69.4021,
+              "road_iou": 95.454,
+              "road_sidewalk_iou": 97.6625,
+              "num_images": 100
+            },
+            "mean_miou": 70.4674,
+            "mean_road_iou": 96.3231
+          },
+          "glare": {
+            "mild": {
+              "miou": 71.0675,
+              "road_iou": 97.6393,
+              "road_sidewalk_iou": 98.1858,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 67.504,
+              "road_iou": 96.7515,
+              "road_sidewalk_iou": 97.5194,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 59.3328,
+              "road_iou": 93.9027,
+              "road_sidewalk_iou": 95.3088,
+              "num_images": 100
+            },
+            "mean_miou": 65.9681,
+            "mean_road_iou": 96.0978
+          }
+        },
+        "drop_vs_clean": {
+          "clean_score": 76.3107,
+          "adverse_score": 48.1751,
+          "absolute_drop": 28.1356,
+          "relative_drop_pct": 36.8698
+        }
+      },
+      "weather_sweep_drop": {
+        "clean_score": 76.3107,
+        "adverse_score": 48.1751,
+        "absolute_drop": 28.1356,
+        "relative_drop_pct": 36.8698
+      },
+      "bdd_shift_drop": {
+        "clean_score": 76.3107,
+        "adverse_score": 42.8013,
+        "absolute_drop": 33.5094,
+        "relative_drop_pct": 43.9118
+      },
+      "training_run": {
+        "source": "day2/A2_train_metrics.json",
+        "ablation": "no_aug",
+        "epochs": 10,
+        "best_dev_miou": 51.4947,
+        "history": [
+          {
+            "epoch": 1,
+            "dev_miou": null
+          },
+          {
+            "epoch": 2,
+            "dev_miou": null
+          },
+          {
+            "epoch": 3,
+            "dev_miou": null
+          },
+          {
+            "epoch": 4,
+            "dev_miou": null
+          },
+          {
+            "epoch": 5,
+            "dev_miou": null
+          },
+          {
+            "epoch": 6,
+            "dev_miou": null
+          },
+          {
+            "epoch": 7,
+            "dev_miou": null
+          },
+          {
+            "epoch": 8,
+            "dev_miou": null
+          },
+          {
+            "epoch": 9,
+            "dev_miou": null
+          },
+          {
+            "epoch": 10,
+            "dev_miou": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "A3",
+      "label": "A3: B0 fine-tuned + weather aug",
+      "short": "A3",
+      "family": "SegFormer",
+      "base_model": "segformer_b0",
+      "description": "SegFormer-B0 fine-tuned on Cityscapes train with adverse-weather augmentation.",
+      "training": "Cityscapes fine-tune + adverse-weather augmentation",
+      "params": 3719027,
+      "clean_cityscapes": {
+        "miou": 75.3544,
+        "road_iou": 98.0765,
+        "road_sidewalk_iou": 98.5953,
+        "num_images": 500,
+        "source": "day2/A3_cityscapes_clean.json",
+        "amp": "bf16"
+      },
+      "bdd100k": {
+        "overall": {
+          "miou": 46.4456,
+          "road_iou": 87.6519,
+          "road_sidewalk_iou": 90.3969,
+          "num_images": 1000
+        },
+        "low_light": {
+          "miou": 37.631,
+          "road_iou": 86.8898,
+          "road_sidewalk_iou": 89.597,
+          "num_images": 200
+        },
+        "daytime": {
+          "miou": 47.9251,
+          "road_iou": 87.8318,
+          "road_sidewalk_iou": 90.5885,
+          "num_images": 800
+        },
+        "source": "day2/bdd100k/A3_bdd100k_val.json"
+      },
+      "weather_sweep": {
+        "source": "day2/weather_sweep/A3_cityscapes_sweep_n100.json",
+        "complete": true,
+        "num_images": 100,
+        "num_total": 500,
+        "sweep_seed": 2026,
+        "mean_miou": 59.658,
+        "mean_road_iou": 91.9257,
+        "conditions": {
+          "fog": {
+            "mild": {
+              "miou": 59.5046,
+              "road_iou": 96.0431,
+              "road_sidewalk_iou": 97.1608,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 56.9277,
+              "road_iou": 95.7183,
+              "road_sidewalk_iou": 96.7602,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 52.125,
+              "road_iou": 94.9842,
+              "road_sidewalk_iou": 96.3381,
+              "num_images": 100
+            },
+            "mean_miou": 56.1858,
+            "mean_road_iou": 95.5819
+          },
+          "night": {
+            "mild": {
+              "miou": 49.3479,
+              "road_iou": 89.5879,
+              "road_sidewalk_iou": 92.8507,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 21.355,
+              "road_iou": 66.0202,
+              "road_sidewalk_iou": 73.6972,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 14.3717,
+              "road_iou": 58.2122,
+              "road_sidewalk_iou": 65.3831,
+              "num_images": 100
+            },
+            "mean_miou": 28.3582,
+            "mean_road_iou": 71.2734
+          },
+          "rain": {
+            "mild": {
+              "miou": 73.1645,
+              "road_iou": 98.0953,
+              "road_sidewalk_iou": 98.4242,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 72.2863,
+              "road_iou": 97.8849,
+              "road_sidewalk_iou": 98.2919,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 70.0733,
+              "road_iou": 97.4253,
+              "road_sidewalk_iou": 98.0392,
+              "num_images": 100
+            },
+            "mean_miou": 71.8414,
+            "mean_road_iou": 97.8018
+          },
+          "snow": {
+            "mild": {
+              "miou": 72.2411,
+              "road_iou": 97.6997,
+              "road_sidewalk_iou": 98.4538,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 71.7054,
+              "road_iou": 97.5913,
+              "road_sidewalk_iou": 98.2441,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 70.1541,
+              "road_iou": 96.5719,
+              "road_sidewalk_iou": 97.9753,
+              "num_images": 100
+            },
+            "mean_miou": 71.3669,
+            "mean_road_iou": 97.2876
+          },
+          "glare": {
+            "mild": {
+              "miou": 72.2663,
+              "road_iou": 97.9124,
+              "road_sidewalk_iou": 98.4016,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 71.0196,
+              "road_iou": 97.8556,
+              "road_sidewalk_iou": 98.3223,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 68.3269,
+              "road_iou": 97.283,
+              "road_sidewalk_iou": 98.0446,
+              "num_images": 100
+            },
+            "mean_miou": 70.5376,
+            "mean_road_iou": 97.6837
+          }
+        },
+        "drop_vs_clean": {
+          "clean_score": 75.3544,
+          "adverse_score": 59.658,
+          "absolute_drop": 15.6964,
+          "relative_drop_pct": 20.8301
+        }
+      },
+      "weather_sweep_drop": {
+        "clean_score": 75.3544,
+        "adverse_score": 59.658,
+        "absolute_drop": 15.6964,
+        "relative_drop_pct": 20.8301
+      },
+      "bdd_shift_drop": {
+        "clean_score": 75.3544,
+        "adverse_score": 46.4456,
+        "absolute_drop": 28.9088,
+        "relative_drop_pct": 38.3638
+      },
+      "training_run": {
+        "source": "day2/A3_train_metrics.json",
+        "ablation": "weather_aug",
+        "epochs": 10,
+        "best_dev_miou": 66.4327,
+        "history": [
+          {
+            "epoch": 1,
+            "dev_miou": null
+          },
+          {
+            "epoch": 2,
+            "dev_miou": null
+          },
+          {
+            "epoch": 3,
+            "dev_miou": null
+          },
+          {
+            "epoch": 4,
+            "dev_miou": null
+          },
+          {
+            "epoch": 5,
+            "dev_miou": null
+          },
+          {
+            "epoch": 6,
+            "dev_miou": null
+          },
+          {
+            "epoch": 7,
+            "dev_miou": null
+          },
+          {
+            "epoch": 8,
+            "dev_miou": null
+          },
+          {
+            "epoch": 9,
+            "dev_miou": null
+          },
+          {
+            "epoch": 10,
+            "dev_miou": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "A4",
+      "label": "A4: B0 weather aug + B5 distillation",
+      "short": "A4",
+      "family": "SegFormer",
+      "base_model": "segformer_b0",
+      "description": "SegFormer-B0 fine-tuned with adverse-weather augmentation and clean-to-weather logit distillation from a frozen SegFormer-B5 teacher.",
+      "training": "Cityscapes fine-tune + adverse-weather augmentation + B5 distillation",
+      "params": 3719027,
+      "clean_cityscapes": {
+        "miou": 75.3202,
+        "road_iou": 98.0015,
+        "road_sidewalk_iou": 98.5707,
+        "num_images": 500,
+        "source": "day2/A4_cityscapes_clean.json",
+        "amp": "bf16"
+      },
+      "bdd100k": {
+        "overall": {
+          "miou": 46.7297,
+          "road_iou": 88.124,
+          "road_sidewalk_iou": 90.3347,
+          "num_images": 1000
+        },
+        "low_light": {
+          "miou": 38.4189,
+          "road_iou": 87.5932,
+          "road_sidewalk_iou": 89.6852,
+          "num_images": 200
+        },
+        "daytime": {
+          "miou": 48.1673,
+          "road_iou": 88.2496,
+          "road_sidewalk_iou": 90.4903,
+          "num_images": 800
+        },
+        "source": "day2/bdd100k/A4_bdd100k_val.json"
+      },
+      "weather_sweep": {
+        "source": "day2/weather_sweep/A4_cityscapes_sweep_n100.json",
+        "complete": true,
+        "num_images": 100,
+        "num_total": 500,
+        "sweep_seed": 2026,
+        "mean_miou": 59.7927,
+        "mean_road_iou": 92.0225,
+        "conditions": {
+          "fog": {
+            "mild": {
+              "miou": 59.3172,
+              "road_iou": 96.0535,
+              "road_sidewalk_iou": 97.1374,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 57.4013,
+              "road_iou": 95.716,
+              "road_sidewalk_iou": 96.8092,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 51.9778,
+              "road_iou": 94.8011,
+              "road_sidewalk_iou": 96.4363,
+              "num_images": 100
+            },
+            "mean_miou": 56.2321,
+            "mean_road_iou": 95.5235
+          },
+          "night": {
+            "mild": {
+              "miou": 49.423,
+              "road_iou": 90.51,
+              "road_sidewalk_iou": 93.1535,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 21.5172,
+              "road_iou": 66.9277,
+              "road_sidewalk_iou": 74.2766,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 14.9265,
+              "road_iou": 58.6687,
+              "road_sidewalk_iou": 65.7216,
+              "num_images": 100
+            },
+            "mean_miou": 28.6222,
+            "mean_road_iou": 72.0355
+          },
+          "rain": {
+            "mild": {
+              "miou": 73.6082,
+              "road_iou": 98.0331,
+              "road_sidewalk_iou": 98.4477,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 72.7215,
+              "road_iou": 97.7977,
+              "road_sidewalk_iou": 98.3151,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 70.3937,
+              "road_iou": 97.3565,
+              "road_sidewalk_iou": 98.0535,
+              "num_images": 100
+            },
+            "mean_miou": 72.2411,
+            "mean_road_iou": 97.7291
+          },
+          "snow": {
+            "mild": {
+              "miou": 72.068,
+              "road_iou": 97.6663,
+              "road_sidewalk_iou": 98.455,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 71.7637,
+              "road_iou": 97.5039,
+              "road_sidewalk_iou": 98.213,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 70.5618,
+              "road_iou": 96.3793,
+              "road_sidewalk_iou": 97.9961,
+              "num_images": 100
+            },
+            "mean_miou": 71.4645,
+            "mean_road_iou": 97.1832
+          },
+          "glare": {
+            "mild": {
+              "miou": 72.2031,
+              "road_iou": 97.8377,
+              "road_sidewalk_iou": 98.3819,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 70.7957,
+              "road_iou": 97.7387,
+              "road_sidewalk_iou": 98.3105,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 68.2118,
+              "road_iou": 97.348,
+              "road_sidewalk_iou": 98.1092,
+              "num_images": 100
+            },
+            "mean_miou": 70.4035,
+            "mean_road_iou": 97.6415
+          }
+        },
+        "drop_vs_clean": {
+          "clean_score": 75.3202,
+          "adverse_score": 59.7927,
+          "absolute_drop": 15.5275,
+          "relative_drop_pct": 20.6153
+        }
+      },
+      "weather_sweep_drop": {
+        "clean_score": 75.3202,
+        "adverse_score": 59.7927,
+        "absolute_drop": 15.5275,
+        "relative_drop_pct": 20.6153
+      },
+      "bdd_shift_drop": {
+        "clean_score": 75.3202,
+        "adverse_score": 46.7297,
+        "absolute_drop": 28.5905,
+        "relative_drop_pct": 37.9586
+      },
+      "training_run": {
+        "source": "day2/A4_train_metrics.json",
+        "ablation": "weather_aug_distill",
+        "epochs": 10,
+        "best_dev_miou": 66.5046,
+        "history": [
+          {
+            "epoch": 1,
+            "dev_miou": null
+          },
+          {
+            "epoch": 2,
+            "dev_miou": null
+          },
+          {
+            "epoch": 3,
+            "dev_miou": null
+          },
+          {
+            "epoch": 4,
+            "dev_miou": null
+          },
+          {
+            "epoch": 5,
+            "dev_miou": null
+          },
+          {
+            "epoch": 6,
+            "dev_miou": null
+          },
+          {
+            "epoch": 7,
+            "dev_miou": null
+          },
+          {
+            "epoch": 8,
+            "dev_miou": null
+          },
+          {
+            "epoch": 9,
+            "dev_miou": null
+          },
+          {
+            "epoch": 10,
+            "dev_miou": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "segformer_b5",
+      "label": "SegFormer-B5",
+      "short": "B5",
+      "family": "SegFormer",
+      "base_model": "segformer_b5",
+      "description": "Released nvidia/segformer-b5-finetuned-cityscapes-1024-1024 (A4's teacher).",
+      "training": "None (released checkpoint)",
+      "params": 84607955,
+      "clean_cityscapes": {
+        "miou": 82.2175,
+        "road_iou": 98.4232,
+        "road_sidewalk_iou": 98.7852,
+        "num_images": 500,
+        "source": "day1/segformer_b5_cityscapes_clean.json",
+        "amp": "fp32"
+      },
+      "bdd100k": {
+        "overall": {
+          "miou": 54.1807,
+          "road_iou": 92.4585,
+          "road_sidewalk_iou": 93.7649,
+          "num_images": 1000
+        },
+        "low_light": {
+          "miou": 44.9468,
+          "road_iou": 91.2141,
+          "road_sidewalk_iou": 93.1882,
+          "num_images": 200
+        },
+        "daytime": {
+          "miou": 55.4675,
+          "road_iou": 92.7517,
+          "road_sidewalk_iou": 93.9016,
+          "num_images": 800
+        },
+        "source": "day2/bdd100k/segformer_b5_bdd100k_val.json"
+      },
+      "weather_sweep": {
+        "source": "day2/weather_sweep/segformer_b5_cityscapes_sweep_n100.json",
+        "complete": true,
+        "num_images": 100,
+        "num_total": 500,
+        "sweep_seed": 2026,
+        "mean_miou": 59.1515,
+        "mean_road_iou": 85.1516,
+        "conditions": {
+          "fog": {
+            "mild": {
+              "miou": 51.8254,
+              "road_iou": 93.9728,
+              "road_sidewalk_iou": 96.787,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 37.805,
+              "road_iou": 68.0214,
+              "road_sidewalk_iou": 76.4857,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 24.3183,
+              "road_iou": 35.5048,
+              "road_sidewalk_iou": 45.1865,
+              "num_images": 100
+            },
+            "mean_miou": 37.9829,
+            "mean_road_iou": 65.833
+          },
+          "night": {
+            "mild": {
+              "miou": 53.6525,
+              "road_iou": 89.5938,
+              "road_sidewalk_iou": 92.1542,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 17.6843,
+              "road_iou": 59.5355,
+              "road_sidewalk_iou": 64.5975,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 10.6744,
+              "road_iou": 50.5432,
+              "road_sidewalk_iou": 54.2988,
+              "num_images": 100
+            },
+            "mean_miou": 27.3371,
+            "mean_road_iou": 66.5575
+          },
+          "rain": {
+            "mild": {
+              "miou": 80.1802,
+              "road_iou": 98.4667,
+              "road_sidewalk_iou": 98.6692,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 77.6854,
+              "road_iou": 98.0585,
+              "road_sidewalk_iou": 98.4248,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 73.0763,
+              "road_iou": 96.7544,
+              "road_sidewalk_iou": 97.759,
+              "num_images": 100
+            },
+            "mean_miou": 76.9806,
+            "mean_road_iou": 97.7599
+          },
+          "snow": {
+            "mild": {
+              "miou": 78.7517,
+              "road_iou": 97.879,
+              "road_sidewalk_iou": 98.6329,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 78.1008,
+              "road_iou": 97.7715,
+              "road_sidewalk_iou": 98.5525,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 76.7134,
+              "road_iou": 96.8006,
+              "road_sidewalk_iou": 98.3939,
+              "num_images": 100
+            },
+            "mean_miou": 77.8553,
+            "mean_road_iou": 97.4837
+          },
+          "glare": {
+            "mild": {
+              "miou": 79.0746,
+              "road_iou": 98.495,
+              "road_sidewalk_iou": 98.6326,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 76.1052,
+              "road_iou": 98.3055,
+              "road_sidewalk_iou": 98.4219,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 71.625,
+              "road_iou": 97.5708,
+              "road_sidewalk_iou": 97.8873,
+              "num_images": 100
+            },
+            "mean_miou": 75.6016,
+            "mean_road_iou": 98.1238
+          }
+        },
+        "drop_vs_clean": {
+          "clean_score": 82.2175,
+          "adverse_score": 59.1515,
+          "absolute_drop": 23.066,
+          "relative_drop_pct": 28.0549
+        }
+      },
+      "weather_sweep_drop": {
+        "clean_score": 82.2175,
+        "adverse_score": 59.1515,
+        "absolute_drop": 23.066,
+        "relative_drop_pct": 28.0549
+      },
+      "bdd_shift_drop": {
+        "clean_score": 82.2175,
+        "adverse_score": 54.1807,
+        "absolute_drop": 28.0368,
+        "relative_drop_pct": 34.1008
+      },
+      "training_run": null
+    },
+    {
+      "id": "mask2former_swin_l",
+      "label": "Mask2Former Swin-L",
+      "short": "M2F-L",
+      "family": "Mask2Former",
+      "base_model": "mask2former_swin_l",
+      "description": "Released facebook/mask2former-swin-large-cityscapes-semantic, evaluated as-is.",
+      "training": "None (released checkpoint)",
+      "params": 215455112,
+      "clean_cityscapes": {
+        "miou": 83.1043,
+        "road_iou": 98.6599,
+        "road_sidewalk_iou": 98.8901,
+        "num_images": 500,
+        "source": "day1/mask2former_swin_l_cityscapes_clean.json",
+        "amp": "fp32"
+      },
+      "bdd100k": {
+        "overall": {
+          "miou": 57.8327,
+          "road_iou": 93.7743,
+          "road_sidewalk_iou": 94.7162,
+          "num_images": 1000
+        },
+        "low_light": {
+          "miou": 49.0513,
+          "road_iou": 93.3779,
+          "road_sidewalk_iou": 93.9349,
+          "num_images": 200
+        },
+        "daytime": {
+          "miou": 58.9352,
+          "road_iou": 93.8678,
+          "road_sidewalk_iou": 94.9041,
+          "num_images": 800
+        },
+        "source": "day2/bdd100k/mask2former_swin_l_bdd100k_val.json"
+      },
+      "weather_sweep": {
+        "source": "day2/weather_sweep/mask2former_swin_l_cityscapes_sweep_n100.json",
+        "complete": true,
+        "num_images": 100,
+        "num_total": 500,
+        "sweep_seed": 2026,
+        "mean_miou": 63.3675,
+        "mean_road_iou": 86.9986,
+        "conditions": {
+          "fog": {
+            "mild": {
+              "miou": 59.9686,
+              "road_iou": 94.322,
+              "road_sidewalk_iou": 96.594,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 49.0607,
+              "road_iou": 76.8071,
+              "road_sidewalk_iou": 78.0911,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 33.4348,
+              "road_iou": 25.8553,
+              "road_sidewalk_iou": 30.8972,
+              "num_images": 100
+            },
+            "mean_miou": 47.488,
+            "mean_road_iou": 65.6615
+          },
+          "night": {
+            "mild": {
+              "miou": 57.914,
+              "road_iou": 94.0068,
+              "road_sidewalk_iou": 95.0873,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 25.9912,
+              "road_iou": 73.6073,
+              "road_sidewalk_iou": 75.8491,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 15.4732,
+              "road_iou": 55.931,
+              "road_sidewalk_iou": 56.9026,
+              "num_images": 100
+            },
+            "mean_miou": 33.1261,
+            "mean_road_iou": 74.515
+          },
+          "rain": {
+            "mild": {
+              "miou": 81.1382,
+              "road_iou": 98.5943,
+              "road_sidewalk_iou": 98.7622,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 80.6263,
+              "road_iou": 98.2186,
+              "road_sidewalk_iou": 98.5248,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 74.4559,
+              "road_iou": 97.3068,
+              "road_sidewalk_iou": 97.8992,
+              "num_images": 100
+            },
+            "mean_miou": 78.7401,
+            "mean_road_iou": 98.0399
+          },
+          "snow": {
+            "mild": {
+              "miou": 80.7623,
+              "road_iou": 98.5697,
+              "road_sidewalk_iou": 98.7132,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 80.3223,
+              "road_iou": 98.4977,
+              "road_sidewalk_iou": 98.6882,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 78.9626,
+              "road_iou": 97.6827,
+              "road_sidewalk_iou": 98.569,
+              "num_images": 100
+            },
+            "mean_miou": 80.0157,
+            "mean_road_iou": 98.25
+          },
+          "glare": {
+            "mild": {
+              "miou": 79.8523,
+              "road_iou": 98.6241,
+              "road_sidewalk_iou": 98.7022,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 78.0064,
+              "road_iou": 98.5724,
+              "road_sidewalk_iou": 98.5657,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 74.5438,
+              "road_iou": 98.3832,
+              "road_sidewalk_iou": 98.4194,
+              "num_images": 100
+            },
+            "mean_miou": 77.4675,
+            "mean_road_iou": 98.5266
+          }
+        },
+        "drop_vs_clean": {
+          "clean_score": 83.1043,
+          "adverse_score": 63.3675,
+          "absolute_drop": 19.7368,
+          "relative_drop_pct": 23.7494
+        }
+      },
+      "weather_sweep_drop": {
+        "clean_score": 83.1043,
+        "adverse_score": 63.3675,
+        "absolute_drop": 19.7368,
+        "relative_drop_pct": 23.7494
+      },
+      "bdd_shift_drop": {
+        "clean_score": 83.1043,
+        "adverse_score": 57.8327,
+        "absolute_drop": 25.2716,
+        "relative_drop_pct": 30.4095
+      },
+      "training_run": null
+    },
+    {
+      "id": "eomt_large",
+      "label": "EoMT-Large",
+      "short": "EoMT-L",
+      "family": "EoMT",
+      "base_model": "eomt_large",
+      "description": "Released tue-mps/cityscapes_semantic_eomt_large_1024, evaluated as-is.",
+      "training": "None (released checkpoint)",
+      "params": 319032340,
+      "clean_cityscapes": {
+        "miou": 84.1588,
+        "road_iou": 98.5119,
+        "road_sidewalk_iou": 98.8003,
+        "num_images": 500,
+        "source": "day1/eomt_large_cityscapes_clean.json",
+        "amp": "fp32"
+      },
+      "bdd100k": {
+        "overall": {
+          "miou": 65.786,
+          "road_iou": 95.5474,
+          "road_sidewalk_iou": 96.2828,
+          "num_images": 1000
+        },
+        "low_light": {
+          "miou": 58.5023,
+          "road_iou": 95.3942,
+          "road_sidewalk_iou": 96.1972,
+          "num_images": 200
+        },
+        "daytime": {
+          "miou": 65.947,
+          "road_iou": 95.5836,
+          "road_sidewalk_iou": 96.3033,
+          "num_images": 800
+        },
+        "source": "day2/bdd100k/eomt_large_bdd100k_val.json"
+      },
+      "weather_sweep": {
+        "source": "day2/weather_sweep/eomt_large_cityscapes_sweep_n100.json",
+        "complete": true,
+        "num_images": 100,
+        "num_total": 500,
+        "sweep_seed": 2026,
+        "mean_miou": 68.1441,
+        "mean_road_iou": 94.0037,
+        "conditions": {
+          "fog": {
+            "mild": {
+              "miou": 70.3399,
+              "road_iou": 97.4091,
+              "road_sidewalk_iou": 97.7099,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 63.3967,
+              "road_iou": 96.1293,
+              "road_sidewalk_iou": 96.8975,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 56.6648,
+              "road_iou": 94.0547,
+              "road_sidewalk_iou": 95.2732,
+              "num_images": 100
+            },
+            "mean_miou": 63.4671,
+            "mean_road_iou": 95.8644
+          },
+          "night": {
+            "mild": {
+              "miou": 62.9085,
+              "road_iou": 94.8961,
+              "road_sidewalk_iou": 95.7451,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 26.546,
+              "road_iou": 77.1837,
+              "road_sidewalk_iou": 82.3758,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 16.5786,
+              "road_iou": 65.5129,
+              "road_sidewalk_iou": 69.2962,
+              "num_images": 100
+            },
+            "mean_miou": 35.3444,
+            "mean_road_iou": 79.1976
+          },
+          "rain": {
+            "mild": {
+              "miou": 82.5611,
+              "road_iou": 98.5625,
+              "road_sidewalk_iou": 98.7151,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 81.9385,
+              "road_iou": 98.4717,
+              "road_sidewalk_iou": 98.6733,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 80.2595,
+              "road_iou": 98.3137,
+              "road_sidewalk_iou": 98.4833,
+              "num_images": 100
+            },
+            "mean_miou": 81.5864,
+            "mean_road_iou": 98.4493
+          },
+          "snow": {
+            "mild": {
+              "miou": 81.6996,
+              "road_iou": 98.3486,
+              "road_sidewalk_iou": 98.5879,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 81.313,
+              "road_iou": 98.2977,
+              "road_sidewalk_iou": 98.5963,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 80.5297,
+              "road_iou": 98.0313,
+              "road_sidewalk_iou": 98.5267,
+              "num_images": 100
+            },
+            "mean_miou": 81.1808,
+            "mean_road_iou": 98.2259
+          },
+          "glare": {
+            "mild": {
+              "miou": 81.2122,
+              "road_iou": 98.503,
+              "road_sidewalk_iou": 98.6682,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 79.788,
+              "road_iou": 98.3472,
+              "road_sidewalk_iou": 98.4889,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 76.4256,
+              "road_iou": 97.9933,
+              "road_sidewalk_iou": 98.1994,
+              "num_images": 100
+            },
+            "mean_miou": 79.1419,
+            "mean_road_iou": 98.2812
+          }
+        },
+        "drop_vs_clean": {
+          "clean_score": 84.1588,
+          "adverse_score": 68.1441,
+          "absolute_drop": 16.0147,
+          "relative_drop_pct": 19.0291
+        }
+      },
+      "weather_sweep_drop": {
+        "clean_score": 84.1588,
+        "adverse_score": 68.1441,
+        "absolute_drop": 16.0147,
+        "relative_drop_pct": 19.0291
+      },
+      "bdd_shift_drop": {
+        "clean_score": 84.1588,
+        "adverse_score": 65.786,
+        "absolute_drop": 18.3728,
+        "relative_drop_pct": 21.8311
+      },
+      "training_run": null
+    }
+  ],
+  "efficiency": {
+    "model": "A4",
+    "export_summary": {
+      "source": "day3/onnx/export_summary.json",
+      "logit_parity_cpu": {
+        "fp16": {
+          "max_abs_diff": 0.025724411010742188,
+          "mean_abs_diff": 0.0026420429348945618,
+          "pixel_agreement_pct": 99.9565
+        },
+        "fp32": {
+          "max_abs_diff": 1.9073486328125e-05,
+          "mean_abs_diff": 1.8630307749845088e-06,
+          "pixel_agreement_pct": 99.9999
+        },
+        "int8": {
+          "max_abs_diff": 0.7235012054443359,
+          "mean_abs_diff": 0.08779848366975784,
+          "pixel_agreement_pct": 97.5229
+        }
+      },
+      "size_mb": {
+        "fp16": 7.306,
+        "fp32": 14.342,
+        "int8": 7.536
+      },
+      "int8_quantization": {
+        "mode": "dynamic",
+        "op_types": [
+          "MatMul",
+          "Gemm"
+        ],
+        "per_channel": true,
+        "weight_type": "QInt8"
+      },
+      "onnx_checker": {
+        "fp16": "passed",
+        "fp32": "passed",
+        "int8": "passed"
+      },
+      "fp32_path": "/workspace/artifacts/day3/onnx/b0_hardened_fp32.onnx",
+      "fp16_path": "/workspace/artifacts/day3/onnx/b0_hardened_fp16.onnx",
+      "int8_path": "/workspace/artifacts/day3/onnx/b0_hardened_int8.onnx"
+    },
+    "sizes_mb": {
+      "fp32_mb": 14.342,
+      "fp16_mb": 7.306,
+      "int8_mb": 7.536,
+      "onnx_cpu_fp32_mb": null
+    },
+    "latency": {
+      "pytorch_gpu_fp32": {
+        "source": "day3/bench/b0_pt_cuda_fp32.json",
+        "runtime": "pytorch",
+        "dtype": "fp32",
+        "provider": null,
+        "p50_ms": 27.2697,
+        "p95_ms": 27.4377,
+        "fps": 36.67,
+        "model_size_mb": null,
+        "warmup_runs": 50,
+        "timed_runs": 200,
+        "input_shape": [
+          1,
+          3,
+          1024,
+          1024
+        ],
+        "device": "NVIDIA A40",
+        "num_threads": 48,
+        "scope": "window",
+        "full_frame": {
+          "source": "day3/bench/b0_pt_cuda_fp32.json",
+          "runtime": "pytorch",
+          "dtype": "fp32",
+          "provider": null,
+          "p50_ms": 565.6868,
+          "p95_ms": 621.4972,
+          "fps": 1.77,
+          "model_size_mb": null,
+          "warmup_runs": 50,
+          "timed_runs": 200,
+          "input_shape": null,
+          "device": "NVIDIA A40",
+          "num_threads": 48,
+          "scope": "full_frame"
+        }
+      },
+      "pytorch_cpu_fp32": {
+        "source": "day3/bench/b0_pt_cpu_fp32.json",
+        "runtime": "pytorch",
+        "dtype": "fp32",
+        "provider": null,
+        "p50_ms": 1412.2368,
+        "p95_ms": 1469.2404,
+        "fps": 0.71,
+        "model_size_mb": null,
+        "warmup_runs": 10,
+        "timed_runs": 50,
+        "input_shape": [
+          1,
+          3,
+          1024,
+          1024
+        ],
+        "device": "CPU (Intel(R) Xeon(R) Processor)",
+        "num_threads": 4,
+        "scope": "window",
+        "full_frame": {
+          "source": "day3/bench/b0_pt_cpu_fp32.json",
+          "runtime": "pytorch",
+          "dtype": "fp32",
+          "provider": null,
+          "p50_ms": 4634.694,
+          "p95_ms": 4753.6306,
+          "fps": 0.22,
+          "model_size_mb": null,
+          "warmup_runs": 5,
+          "timed_runs": 20,
+          "input_shape": null,
+          "device": "CPU (Intel(R) Xeon(R) Processor)",
+          "num_threads": 4,
+          "scope": "full_frame"
+        }
+      },
+      "onnx_gpu_fp16": {
+        "source": "day3/bench/b0_ort_cuda_fp16.json",
+        "runtime": "onnxruntime",
+        "dtype": null,
+        "provider": "CUDAExecutionProvider",
+        "p50_ms": 18.2081,
+        "p95_ms": 18.4338,
+        "fps": 54.92,
+        "model_size_mb": 7.306,
+        "warmup_runs": 50,
+        "timed_runs": 200,
+        "input_shape": [
+          1,
+          3,
+          1024,
+          1024
+        ],
+        "device": "NVIDIA A40",
+        "num_threads": 4,
+        "scope": "window",
+        "full_frame": {
+          "source": "day3/bench/b0_ort_cuda_fp16.json",
+          "runtime": "onnxruntime",
+          "dtype": null,
+          "provider": "CUDAExecutionProvider",
+          "p50_ms": 483.8458,
+          "p95_ms": 495.2057,
+          "fps": 2.07,
+          "model_size_mb": 7.306,
+          "warmup_runs": 50,
+          "timed_runs": 200,
+          "input_shape": null,
+          "device": "NVIDIA A40",
+          "num_threads": 4,
+          "scope": "full_frame"
+        }
+      },
+      "onnx_cpu_int8": {
+        "source": "day3/bench/b0_ort_cpu_int8.json",
+        "runtime": "onnxruntime",
+        "dtype": null,
+        "provider": "CPUExecutionProvider",
+        "p50_ms": 323.9211,
+        "p95_ms": 342.322,
+        "fps": 3.09,
+        "model_size_mb": 7.536,
+        "warmup_runs": 10,
+        "timed_runs": 50,
+        "input_shape": [
+          1,
+          3,
+          1024,
+          1024
+        ],
+        "device": "CPU (Intel(R) Xeon(R) Processor)",
+        "num_threads": 4,
+        "scope": "window",
+        "full_frame": {
+          "source": "day3/bench/b0_ort_cpu_int8.json",
+          "runtime": "onnxruntime",
+          "dtype": null,
+          "provider": "CPUExecutionProvider",
+          "p50_ms": 1504.5172,
+          "p95_ms": 1610.0751,
+          "fps": 0.66,
+          "model_size_mb": 7.536,
+          "warmup_runs": 5,
+          "timed_runs": 20,
+          "input_shape": null,
+          "device": "CPU (Intel(R) Xeon(R) Processor)",
+          "num_threads": 4,
+          "scope": "full_frame"
+        }
+      },
+      "onnx_cpu_fp32": null,
+      "onnx_gpu_fp32": null
+    },
+    "onnx_evals": {
+      "fp16_cityscapes": {
+        "source": "day3/onnx_eval/fp16_cityscapes_clean.json",
+        "data": {
+          "checkpoint": null,
+          "dataset": "cityscapes",
+          "inference": {
+            "amp": "none",
+            "elapsed_seconds": 452.15,
+            "final_window_batch_size": 1,
+            "onnx_path": "/workspace/artifacts/day3/onnx/b0_hardened_fp16.onnx",
+            "provider": "CUDAExecutionProvider",
+            "runtime": "onnxruntime",
+            "window_batch_size": 1
+          },
+          "metrics": {
+            "miou": 75.316,
+            "num_images": 500,
+            "per_class_iou": {
+              "bicycle": 74.9671,
+              "building": 91.9327,
+              "bus": 82.9227,
+              "car": 93.8811,
+              "fence": 54.9552,
+              "motorcycle": 62.5371,
+              "person": 79.1797,
+              "pole": 60.4119,
+              "rider": 56.0276,
+              "road": 98.001,
+              "sidewalk": 84.2344,
+              "sky": 94.6691,
+              "terrain": 63.1845,
+              "traffic light": 67.0979,
+              "traffic sign": 74.8111,
+              "train": 68.6531,
+              "truck": 72.6522,
+              "vegetation": 92.2085,
+              "wall": 58.6778
+            },
+            "road_iou": 98.001,
+            "road_sidewalk_iou": 98.5711
+          },
+          "model": "segformer_b0",
+          "num_evaluated": 500,
+          "num_total": 500,
+          "param_count": null,
+          "small_frame_policy": "pad",
+          "stride": 768,
+          "window_size": 1024
+        }
+      },
+      "fp16_bdd100k": {
+        "source": "day3/onnx_eval/fp16_bdd100k_val.json",
+        "data": {
+          "checkpoint": null,
+          "dataset": "bdd100k",
+          "inference": {
+            "amp": "none",
+            "elapsed_seconds": 541.71,
+            "final_window_batch_size": 1,
+            "onnx_path": "/workspace/artifacts/day3/onnx/b0_hardened_fp16.onnx",
+            "provider": "CUDAExecutionProvider",
+            "runtime": "onnxruntime",
+            "window_batch_size": 1
+          },
+          "luminance_slices_source": "/workspace/data/bdd100k_luminance_slices.json",
+          "luminance_threshold": 83.66361999511719,
+          "metrics": {
+            "daytime": {
+              "miou": 48.1452,
+              "num_images": 800,
+              "per_class_iou": {
+                "bicycle": 30.2302,
+                "building": 78.057,
+                "bus": 35.8069,
+                "car": 81.6508,
+                "fence": 27.2068,
+                "motorcycle": 49.0089,
+                "person": 61.1465,
+                "pole": 41.0159,
+                "rider": 32.752,
+                "road": 88.2669,
+                "sidewalk": 49.2314,
+                "sky": 94.5344,
+                "terrain": 38.5758,
+                "traffic light": 39.8322,
+                "traffic sign": 42.6371,
+                "train": 0.0,
+                "truck": 27.1143,
+                "vegetation": 81.4925,
+                "wall": 16.1993
+              },
+              "road_iou": 88.2669,
+              "road_sidewalk_iou": 90.5208
+            },
+            "low_light": {
+              "miou": 38.4459,
+              "num_images": 200,
+              "per_class_iou": {
+                "bicycle": 33.4258,
+                "building": 72.0856,
+                "bus": 41.5424,
+                "car": 79.7325,
+                "fence": 12.2434,
+                "motorcycle": 9.1373,
+                "person": 40.1845,
+                "pole": 34.973,
+                "rider": 0.346,
+                "road": 87.6132,
+                "sidewalk": 52.2668,
+                "sky": 75.168,
+                "terrain": 32.2936,
+                "traffic light": 28.3439,
+                "traffic sign": 39.066,
+                "train": 0.0,
+                "truck": 4.8362,
+                "vegetation": 83.0718,
+                "wall": 4.1425
+              },
+              "road_iou": 87.6132,
+              "road_sidewalk_iou": 89.7056
+            },
+            "overall": {
+              "miou": 46.7419,
+              "num_images": 1000,
+              "per_class_iou": {
+                "bicycle": 31.6985,
+                "building": 76.4561,
+                "bus": 38.0925,
+                "car": 81.2014,
+                "fence": 25.2987,
+                "motorcycle": 44.7685,
+                "person": 54.3747,
+                "pole": 39.9891,
+                "rider": 27.9489,
+                "road": 88.1418,
+                "sidewalk": 49.8604,
+                "sky": 91.5685,
+                "terrain": 37.7036,
+                "traffic light": 38.281,
+                "traffic sign": 42.0863,
+                "train": 0.0,
+                "truck": 23.9473,
+                "vegetation": 81.8749,
+                "wall": 14.8035
+              },
+              "road_iou": 88.1418,
+              "road_sidewalk_iou": 90.3632
+            }
+          },
+          "model": "segformer_b0",
+          "num_evaluated": 1000,
+          "num_total": 1000,
+          "param_count": null,
+          "small_frame_policy": "pad",
+          "stride": 768,
+          "window_size": 1024
+        }
+      },
+      "int8_cityscapes": null,
+      "int8_bdd100k": {
+        "source": "day3/onnx_eval/int8_bdd100k_val.json",
+        "data": {
+          "checkpoint": null,
+          "dataset": "bdd100k",
+          "inference": {
+            "amp": "none",
+            "elapsed_seconds": 966.57,
+            "final_window_batch_size": 1,
+            "onnx_path": "/workspace/artifacts/day3/onnx/b0_hardened_int8.onnx",
+            "provider": "CPUExecutionProvider",
+            "runtime": "onnxruntime",
+            "window_batch_size": 1
+          },
+          "luminance_slices_source": "/workspace/data/bdd100k_luminance_slices.json",
+          "luminance_threshold": 83.66361999511719,
+          "metrics": {
+            "daytime": {
+              "miou": 48.1404,
+              "num_images": 800,
+              "per_class_iou": {
+                "bicycle": 30.3803,
+                "building": 78.012,
+                "bus": 35.5154,
+                "car": 81.5627,
+                "fence": 27.1959,
+                "motorcycle": 49.8519,
+                "person": 60.9029,
+                "pole": 40.9712,
+                "rider": 32.8116,
+                "road": 88.1685,
+                "sidewalk": 49.281,
+                "sky": 94.4981,
+                "terrain": 38.5811,
+                "traffic light": 39.7014,
+                "traffic sign": 42.4824,
+                "train": 0.0,
+                "truck": 27.1236,
+                "vegetation": 81.4452,
+                "wall": 16.1825
+              },
+              "road_iou": 88.1685,
+              "road_sidewalk_iou": 90.4203
+            },
+            "low_light": {
+              "miou": 38.249,
+              "num_images": 200,
+              "per_class_iou": {
+                "bicycle": 32.5723,
+                "building": 72.2469,
+                "bus": 40.4123,
+                "car": 79.5538,
+                "fence": 12.2099,
+                "motorcycle": 8.8332,
+                "person": 40.068,
+                "pole": 34.9267,
+                "rider": 0.366,
+                "road": 87.5086,
+                "sidewalk": 52.0369,
+                "sky": 75.0849,
+                "terrain": 32.2165,
+                "traffic light": 28.4675,
+                "traffic sign": 38.9036,
+                "train": 0.0,
+                "truck": 4.7958,
+                "vegetation": 82.71,
+                "wall": 3.8192
+              },
+              "road_iou": 87.5086,
+              "road_sidewalk_iou": 89.6341
+            },
+            "overall": {
+              "miou": 46.6784,
+              "num_images": 1000,
+              "per_class_iou": {
+                "bicycle": 31.4065,
+                "building": 76.4697,
+                "bus": 37.4669,
+                "car": 81.0917,
+                "fence": 25.2763,
+                "motorcycle": 45.3694,
+                "person": 54.1678,
+                "pole": 39.9444,
+                "rider": 28.0097,
+                "road": 88.0423,
+                "sidewalk": 49.852,
+                "sky": 91.5255,
+                "terrain": 37.691,
+                "traffic light": 38.1955,
+                "traffic sign": 41.9317,
+                "train": 0.0,
+                "truck": 23.9606,
+                "vegetation": 81.7523,
+                "wall": 14.7354
+              },
+              "road_iou": 88.0423,
+              "road_sidewalk_iou": 90.2684
+            }
+          },
+          "model": "segformer_b0",
+          "num_evaluated": 1000,
+          "num_total": 1000,
+          "param_count": null,
+          "small_frame_policy": "pad",
+          "stride": 768,
+          "window_size": 1024
+        }
+      },
+      "int8_sweep": {
+        "source": "day3/onnx_eval/int8_cityscapes_sweep_n100.json",
+        "data": {
+          "checkpoint": null,
+          "dataset": "cityscapes_sweep",
+          "inference": {
+            "amp": "none",
+            "elapsed_seconds": 1968.73,
+            "final_window_batch_size": 1,
+            "onnx_path": "/workspace/artifacts/day3/onnx/b0_hardened_int8.onnx",
+            "provider": "CPUExecutionProvider",
+            "runtime": "onnxruntime",
+            "window_batch_size": 1
+          },
+          "mean_sweep_miou": 59.819,
+          "model": "segformer_b0",
+          "num_evaluated": 100,
+          "num_total": 500,
+          "param_count": null,
+          "small_frame_policy": "pad",
+          "stride": 768,
+          "subset_indices": [
+            0,
+            5,
+            10,
+            15,
+            20,
+            25,
+            30,
+            35,
+            40,
+            45,
+            50,
+            55,
+            60,
+            66,
+            71,
+            76,
+            81,
+            86,
+            91,
+            96,
+            101,
+            106,
+            111,
+            116,
+            121,
+            126,
+            131,
+            136,
+            141,
+            146,
+            151,
+            156,
+            161,
+            166,
+            171,
+            176,
+            181,
+            186,
+            192,
+            197,
+            202,
+            207,
+            212,
+            217,
+            222,
+            227,
+            232,
+            237,
+            242,
+            247,
+            252,
+            257,
+            262,
+            267,
+            272,
+            277,
+            282,
+            287,
+            292,
+            297,
+            302,
+            307,
+            313,
+            318,
+            323,
+            328,
+            333,
+            338,
+            343,
+            348,
+            353,
+            358,
+            363,
+            368,
+            373,
+            378,
+            383,
+            388,
+            393,
+            398,
+            403,
+            408,
+            413,
+            418,
+            423,
+            428,
+            433,
+            439,
+            444,
+            449,
+            454,
+            459,
+            464,
+            469,
+            474,
+            479,
+            484,
+            489,
+            494,
+            499
+          ],
+          "sweep": {
+            "fog": {
+              "mild": {
+                "miou": 59.5029,
+                "num_images": 100,
+                "per_class_iou": {
+                  "bicycle": 50.7419,
+                  "building": 86.4993,
+                  "bus": 54.8846,
+                  "car": 90.2006,
+                  "fence": 27.2001,
+                  "motorcycle": 35.6419,
+                  "person": 64.6908,
+                  "pole": 43.429,
+                  "rider": 39.0114,
+                  "road": 96.0612,
+                  "sidewalk": 72.2621,
+                  "sky": 90.6465,
+                  "terrain": 46.7238,
+                  "traffic light": 43.8178,
+                  "traffic sign": 56.953,
+                  "train": 62.6353,
+                  "truck": 46.4859,
+                  "vegetation": 88.5863,
+                  "wall": 34.0843
+                },
+                "road_iou": 96.0612,
+                "road_sidewalk_iou": 97.1858
+              },
+              "moderate": {
+                "miou": 57.4399,
+                "num_images": 100,
+                "per_class_iou": {
+                  "bicycle": 48.9917,
+                  "building": 85.9176,
+                  "bus": 51.1354,
+                  "car": 89.0886,
+                  "fence": 26.9992,
+                  "motorcycle": 32.8862,
+                  "person": 63.907,
+                  "pole": 41.989,
+                  "rider": 38.1828,
+                  "road": 95.7546,
+                  "sidewalk": 70.0464,
+                  "sky": 90.6631,
+                  "terrain": 40.5382,
+                  "traffic light": 40.8569,
+                  "traffic sign": 56.4323,
+                  "train": 59.43,
+                  "truck": 39.7745,
+                  "vegetation": 87.5539,
+                  "wall": 31.2101
+                },
+                "road_iou": 95.7546,
+                "road_sidewalk_iou": 96.8339
+              },
+              "severe": {
+                "miou": 52.2692,
+                "num_images": 100,
+                "per_class_iou": {
+                  "bicycle": 45.2582,
+                  "building": 84.045,
+                  "bus": 43.8257,
+                  "car": 86.9936,
+                  "fence": 26.56,
+                  "motorcycle": 19.2201,
+                  "person": 60.1217,
+                  "pole": 37.8443,
+                  "rider": 31.5655,
+                  "road": 94.797,
+                  "sidewalk": 65.0494,
+                  "sky": 90.2654,
+                  "terrain": 35.7505,
+                  "traffic light": 34.5413,
+                  "traffic sign": 52.899,
+                  "train": 50.0035,
+                  "truck": 22.7718,
+                  "vegetation": 85.7044,
+                  "wall": 25.8992
+                },
+                "road_iou": 94.797,
+                "road_sidewalk_iou": 96.4536
+              }
+            },
+            "glare": {
+              "mild": {
+                "miou": 72.2305,
+                "num_images": 100,
+                "per_class_iou": {
+                  "bicycle": 71.7512,
+                  "building": 91.5927,
+                  "bus": 82.8806,
+                  "car": 93.9808,
+                  "fence": 57.1858,
+                  "motorcycle": 47.5951,
+                  "person": 78.615,
+                  "pole": 60.2525,
+                  "rider": 57.0101,
+                  "road": 97.8374,
+                  "sidewalk": 82.1761,
+                  "sky": 93.2098,
+                  "terrain": 47.4496,
+                  "traffic light": 62.4334,
+                  "traffic sign": 71.5231,
+                  "train": 75.5211,
+                  "truck": 55.6697,
+                  "vegetation": 91.7146,
+                  "wall": 53.9813
+                },
+                "road_iou": 97.8374,
+                "road_sidewalk_iou": 98.377
+              },
+              "moderate": {
+                "miou": 70.7885,
+                "num_images": 100,
+                "per_class_iou": {
+                  "bicycle": 70.1249,
+                  "building": 90.9458,
+                  "bus": 82.1345,
+                  "car": 93.49,
+                  "fence": 54.4918,
+                  "motorcycle": 47.7874,
+                  "person": 77.7904,
+                  "pole": 58.9727,
+                  "rider": 55.1306,
+                  "road": 97.7367,
+                  "sidewalk": 81.7235,
+                  "sky": 91.9509,
+                  "terrain": 45.6122,
+                  "traffic light": 58.2385,
+                  "traffic sign": 70.2837,
+                  "train": 79.35,
+                  "truck": 46.8848,
+                  "vegetation": 91.1731,
+                  "wall": 51.1609
+                },
+                "road_iou": 97.7367,
+                "road_sidewalk_iou": 98.3093
+              },
+              "severe": {
+                "miou": 68.2216,
+                "num_images": 100,
+                "per_class_iou": {
+                  "bicycle": 66.407,
+                  "building": 89.6167,
+                  "bus": 81.5677,
+                  "car": 91.9017,
+                  "fence": 50.598,
+                  "motorcycle": 35.4465,
+                  "person": 76.2744,
+                  "pole": 55.3589,
+                  "rider": 53.4579,
+                  "road": 97.3318,
+                  "sidewalk": 79.5272,
+                  "sky": 89.9069,
+                  "terrain": 43.7494,
+                  "traffic light": 53.4498,
+                  "traffic sign": 68.13,
+                  "train": 74.4792,
+                  "truck": 51.742,
+                  "vegetation": 89.9858,
+                  "wall": 47.28
+                },
+                "road_iou": 97.3318,
+                "road_sidewalk_iou": 98.0896
+              }
+            },
+            "night": {
+              "mild": {
+                "miou": 49.4152,
+                "num_images": 100,
+                "per_class_iou": {
+                  "bicycle": 48.5503,
+                  "building": 79.4619,
+                  "bus": 49.3075,
+                  "car": 78.2911,
+                  "fence": 38.1628,
+                  "motorcycle": 37.199,
+                  "person": 56.9734,
+                  "pole": 35.2076,
+                  "rider": 31.5105,
+                  "road": 90.5231,
+                  "sidewalk": 52.3623,
+                  "sky": 90.4716,
+                  "terrain": 11.81,
+                  "traffic light": 29.4696,
+                  "traffic sign": 45.1439,
+                  "train": 55.6369,
+                  "truck": 8.7469,
+                  "vegetation": 78.444,
+                  "wall": 21.6173
+                },
+                "road_iou": 90.5231,
+                "road_sidewalk_iou": 93.1561
+              },
+              "moderate": {
+                "miou": 21.5569,
+                "num_images": 100,
+                "per_class_iou": {
+                  "bicycle": 10.3848,
+                  "building": 51.8746,
+                  "bus": 6.5756,
+                  "car": 42.0059,
+                  "fence": 8.9469,
+                  "motorcycle": 3.5266,
+                  "person": 22.5059,
+                  "pole": 9.8113,
+                  "rider": 9.4938,
+                  "road": 66.9118,
+                  "sidewalk": 11.2479,
+                  "sky": 86.4532,
+                  "terrain": 1.5932,
+                  "traffic light": 10.6215,
+                  "traffic sign": 11.0826,
+                  "train": 0.0003,
+                  "truck": 3.5589,
+                  "vegetation": 52.919,
+                  "wall": 0.0665
+                },
+                "road_iou": 66.9118,
+                "road_sidewalk_iou": 74.2548
+              },
+              "severe": {
+                "miou": 14.9332,
+                "num_images": 100,
+                "per_class_iou": {
+                  "bicycle": 3.5861,
+                  "building": 40.2252,
+                  "bus": 4.1974,
+                  "car": 26.0324,
+                  "fence": 5.6565,
+                  "motorcycle": 0.0,
+                  "person": 9.6194,
+                  "pole": 2.2781,
+                  "rider": 0.4985,
+                  "road": 58.737,
+                  "sidewalk": 6.057,
+                  "sky": 70.3339,
+                  "terrain": 1.5243,
+                  "traffic light": 5.4192,
+                  "traffic sign": 2.7458,
+                  "train": 0.0024,
+                  "truck": 5.0736,
+                  "vegetation": 41.1983,
+                  "wall": 0.5451
+                },
+                "road_iou": 58.737,
+                "road_sidewalk_iou": 65.7689
+              }
+            },
+            "rain": {
+              "mild": {
+                "miou": 73.6006,
+                "num_images": 100,
+                "per_class_iou": {
+                  "bicycle": 73.3907,
+                  "building": 91.7623,
+                  "bus": 80.9674,
+                  "car": 94.3117,
+                  "fence": 58.8386,
+                  "motorcycle": 56.0329,
+                  "person": 79.6531,
+                  "pole": 60.1349,
+                  "rider": 57.4986,
+                  "road": 98.0387,
+                  "sidewalk": 83.6467,
+                  "sky": 93.4587,
+                  "terrain": 47.5424,
+                  "traffic light": 64.0206,
+                  "traffic sign": 72.2406,
+                  "train": 78.3105,
+                  "truck": 59.6326,
+                  "vegetation": 91.8724,
+                  "wall": 57.0586
+                },
+                "road_iou": 98.0387,
+                "road_sidewalk_iou": 98.4403
+              },
+              "moderate": {
+                "miou": 72.668,
+                "num_images": 100,
+                "per_class_iou": {
+                  "bicycle": 72.5076,
+                  "building": 91.3943,
+                  "bus": 81.514,
+                  "car": 94.0576,
+                  "fence": 56.3785,
+                  "motorcycle": 56.3736,
+                  "person": 78.6722,
+                  "pole": 58.3919,
+                  "rider": 54.6263,
+                  "road": 97.7892,
+                  "sidewalk": 82.0398,
+                  "sky": 93.349,
+                  "terrain": 47.0226,
+                  "traffic light": 62.137,
+                  "traffic sign": 71.5705,
+                  "train": 75.894,
+                  "truck": 62.469,
+                  "vegetation": 91.6762,
+                  "wall": 52.8277
+                },
+                "road_iou": 97.7892,
+                "road_sidewalk_iou": 98.3035
+              },
+              "severe": {
+                "miou": 70.3493,
+                "num_images": 100,
+                "per_class_iou": {
+                  "bicycle": 69.5433,
+                  "building": 90.8233,
+                  "bus": 78.8604,
+                  "car": 93.2295,
+                  "fence": 53.4395,
+                  "motorcycle": 57.2829,
+                  "person": 76.7093,
+                  "pole": 54.1775,
+                  "rider": 50.1185,
+                  "road": 97.3605,
+                  "sidewalk": 79.1067,
+                  "sky": 93.0776,
+                  "terrain": 44.996,
+                  "traffic light": 59.0553,
+                  "traffic sign": 70.1473,
+                  "train": 70.5151,
+                  "truck": 56.3911,
+                  "vegetation": 91.0211,
+                  "wall": 50.7815
+                },
+                "road_iou": 97.3605,
+                "road_sidewalk_iou": 98.0587
+              }
+            },
+            "snow": {
+              "mild": {
+                "miou": 72.0453,
+                "num_images": 100,
+                "per_class_iou": {
+                  "bicycle": 71.9929,
+                  "building": 91.6262,
+                  "bus": 79.0646,
+                  "car": 93.8475,
+                  "fence": 53.2284,
+                  "motorcycle": 53.3105,
+                  "person": 78.8244,
+                  "pole": 58.3101,
+                  "rider": 56.443,
+                  "road": 97.664,
+                  "sidewalk": 81.6347,
+                  "sky": 93.3583,
+                  "terrain": 49.8162,
+                  "traffic light": 61.7239,
+                  "traffic sign": 70.4646,
+                  "train": 80.5103,
+                  "truck": 47.8695,
+                  "vegetation": 91.8331,
+                  "wall": 57.339
+                },
+                "road_iou": 97.664,
+                "road_sidewalk_iou": 98.4445
+              },
+              "moderate": {
+                "miou": 71.7391,
+                "num_images": 100,
+                "per_class_iou": {
+                  "bicycle": 72.5455,
+                  "building": 91.3579,
+                  "bus": 79.5854,
+                  "car": 93.9964,
+                  "fence": 52.7877,
+                  "motorcycle": 57.9815,
+                  "person": 78.3676,
+                  "pole": 58.0335,
+                  "rider": 56.3786,
+                  "road": 97.4977,
+                  "sidewalk": 79.9976,
+                  "sky": 92.8104,
+                  "terrain": 46.832,
+                  "traffic light": 61.1824,
+                  "traffic sign": 70.093,
+                  "train": 80.6316,
+                  "truck": 51.3108,
+                  "vegetation": 91.5702,
+                  "wall": 50.0838
+                },
+                "road_iou": 97.4977,
+                "road_sidewalk_iou": 98.2057
+              },
+              "severe": {
+                "miou": 70.5248,
+                "num_images": 100,
+                "per_class_iou": {
+                  "bicycle": 71.5262,
+                  "building": 90.3056,
+                  "bus": 77.5753,
+                  "car": 93.7396,
+                  "fence": 49.8939,
+                  "motorcycle": 58.9069,
+                  "person": 76.7208,
+                  "pole": 55.3802,
+                  "rider": 54.6552,
+                  "road": 96.3808,
+                  "sidewalk": 73.2739,
+                  "sky": 90.7741,
+                  "terrain": 46.6586,
+                  "traffic light": 59.2212,
+                  "traffic sign": 69.1624,
+                  "train": 83.2586,
+                  "truck": 54.9232,
+                  "vegetation": 91.0733,
+                  "wall": 46.5421
+                },
+                "road_iou": 96.3808,
+                "road_sidewalk_iou": 97.9814
+              }
+            }
+          },
+          "sweep_cache_dir": "/workspace/sweep_cache_n100",
+          "sweep_seed": 2026,
+          "window_size": 1024
+        }
+      },
+      "fp32_sweep": null
+    },
+    "parity_metrics": null
+  },
+  "gates": [
+    {
+      "id": "G0",
+      "title": "Protocol sanity: released checkpoints within 1.0 mIoU of published clean scores",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "A1 clean mIoU minus published 76.2",
+          "value": -0.0098,
+          "op": "abs<=",
+          "threshold": 1.0,
+          "unit": "pts",
+          "passed": true
+        },
+        {
+          "name": "segformer_b5 clean mIoU minus published 82.4",
+          "value": -0.1825,
+          "op": "abs<=",
+          "threshold": 1.0,
+          "unit": "pts",
+          "passed": true
+        },
+        {
+          "name": "mask2former_swin_l clean mIoU minus published 83.3",
+          "value": -0.1957,
+          "op": "abs<=",
+          "threshold": 1.0,
+          "unit": "pts",
+          "passed": true
+        },
+        {
+          "name": "eomt_large clean mIoU minus published 84.2",
+          "value": -0.0412,
+          "op": "abs<=",
+          "threshold": 1.0,
+          "unit": "pts",
+          "passed": true
+        }
+      ],
+      "detail": "A1 -0.01; segformer_b5 -0.18; mask2former_swin_l -0.20; eomt_large -0.04"
+    },
+    {
+      "id": "G1",
+      "title": "Label handling: Cityscapes labelIds mapped to trainIds; BDD100K trainIds validated",
+      "status": "manual",
+      "checks": [],
+      "detail": "Covered by the loader unit tests in tests/test_data.py (run in CI), not by result JSONs."
+    },
+    {
+      "id": "G2",
+      "title": "Gain over released B0",
+      "status": "fail",
+      "checks": [
+        {
+          "name": "BDD100K overall road IoU gain (A4 - A1)",
+          "value": 2.2566,
+          "op": ">=",
+          "threshold": 3.0,
+          "unit": "pts",
+          "passed": false
+        },
+        {
+          "name": "BDD100K overall mIoU gain (A4 - A1)",
+          "value": 3.6944,
+          "op": ">=",
+          "threshold": 2.0,
+          "unit": "pts",
+          "passed": true
+        },
+        {
+          "name": "BDD100K low-light road IoU change (A4 - A1)",
+          "value": 5.6867,
+          "op": ">=",
+          "threshold": 0.0,
+          "unit": "pts",
+          "passed": true
+        },
+        {
+          "name": "BDD100K low-light mIoU change (A4 - A1)",
+          "value": 4.9752,
+          "op": ">=",
+          "threshold": 0.0,
+          "unit": "pts",
+          "passed": true
+        },
+        {
+          "name": "Mean synthetic sweep mIoU gain (A4 - A1)",
+          "value": 10.661,
+          "op": ">=",
+          "threshold": 5.0,
+          "unit": "pts",
+          "passed": true
+        }
+      ],
+      "detail": "BDD100K road IoU +2.26 (target +3.0), mIoU +3.69 (target +2.0); low-light road IoU +5.69, low-light mIoU +4.98; sweep mean +10.66 (target +5.0)."
+    },
+    {
+      "id": "G3",
+      "title": "Weather augmentation matters",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "Sweep mean mIoU (A3 - A2)",
+          "value": 11.4829,
+          "op": ">",
+          "threshold": 0.0,
+          "unit": "pts",
+          "passed": true
+        },
+        {
+          "name": "Sweep mean mIoU (A4 - A2)",
+          "value": 11.6176,
+          "op": ">",
+          "threshold": 0.0,
+          "unit": "pts",
+          "passed": true
+        }
+      ],
+      "detail": "A3 - A2 +11.48, A4 - A2 +11.62 sweep mean mIoU. BDD100K overall mIoU: A2 42.80, A3 46.45, A4 46.73."
+    },
+    {
+      "id": "G4",
+      "title": "Clean regression cap: A4 within 1.5 mIoU of A1 on clean Cityscapes val",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "Clean Cityscapes mIoU (A4 - A1)",
+          "value": -0.87,
+          "op": ">=",
+          "threshold": -1.5,
+          "unit": "pts",
+          "passed": true
+        }
+      ],
+      "detail": "A4 75.32 vs A1 76.19: -0.87."
+    },
+    {
+      "id": "G5",
+      "title": "Robustness drop smaller for A4 than A1",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "Relative sweep drop, A1 minus A4 (positive means A4 drops less)",
+          "value": 14.8991,
+          "op": ">",
+          "threshold": 0.0,
+          "unit": "%",
+          "passed": true
+        },
+        {
+          "name": "Relative BDD100K shift drop, A1 minus A4 (positive means A4 drops less)",
+          "value": 5.5574,
+          "op": ">",
+          "threshold": 0.0,
+          "unit": "%",
+          "passed": true
+        }
+      ],
+      "detail": "Sweep relative drop A1 35.51% vs A4 20.62%; Cityscapes-to-BDD100K relative drop A1 43.52% vs A4 37.96%."
+    },
+    {
+      "id": "G6",
+      "title": "ONNX FP16 parity within 0.2 mIoU of PyTorch A4",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "FP16 minus PyTorch A4 clean Cityscapes mIoU",
+          "value": -0.0042,
+          "op": "abs<=",
+          "threshold": 0.2,
+          "unit": "pts",
+          "passed": true
+        },
+        {
+          "name": "FP16 minus PyTorch A4 BDD100K mIoU",
+          "value": 0.0122,
+          "op": "abs<=",
+          "threshold": 0.2,
+          "unit": "pts",
+          "passed": true
+        }
+      ],
+      "detail": "Cityscapes -0.00, BDD100K +0.01."
+    },
+    {
+      "id": "G7",
+      "title": "ONNX INT8 parity within 1.0 of FP32 A4",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "INT8 minus FP32 A4 BDD100K road IoU",
+          "value": -0.0817,
+          "op": "abs<=",
+          "threshold": 1.0,
+          "unit": "pts",
+          "passed": true
+        },
+        {
+          "name": "INT8 minus FP32 A4 BDD100K mIoU",
+          "value": -0.0513,
+          "op": "abs<=",
+          "threshold": 1.0,
+          "unit": "pts",
+          "passed": true
+        },
+        {
+          "name": "INT8 minus FP32 A4 mean sweep mIoU",
+          "value": 0.0263,
+          "op": "abs<=",
+          "threshold": 1.0,
+          "unit": "pts",
+          "passed": true
+        }
+      ],
+      "detail": "BDD100K road -0.08, mIoU -0.05, sweep +0.03."
+    },
+    {
+      "id": "G8",
+      "title": "Export speed: INT8 CPU faster than PyTorch CPU; FP16 GPU no slower than PyTorch GPU",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "CPU: PyTorch FP32 p50 minus INT8 ONNX Runtime p50 (must be > 0)",
+          "value": 1088.3157,
+          "op": ">",
+          "threshold": 0.0,
+          "unit": "ms",
+          "passed": true
+        },
+        {
+          "name": "GPU: FP16 ONNX Runtime p50 minus PyTorch FP32 p50 (must be <= 0)",
+          "value": -9.0616,
+          "op": "<=",
+          "threshold": 0.0,
+          "unit": "ms",
+          "passed": true
+        }
+      ],
+      "detail": "CPU p50 PyTorch 1412.24 ms vs INT8 ORT 323.92 ms; GPU p50 PyTorch 27.27 ms vs FP16 ORT 18.21 ms."
+    },
+    {
+      "id": "G9",
+      "title": "Honesty: README reports every model and failed gate",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "README mentions all seven models",
+          "value": 7,
+          "op": "==",
+          "threshold": 7,
+          "unit": "models",
+          "passed": true
+        },
+        {
+          "name": "README names every failed gate",
+          "value": 1,
+          "op": "==",
+          "threshold": 1,
+          "unit": "gates",
+          "passed": true
+        }
+      ],
+      "detail": "README mentions all seven models. Failed gates: G2."
+    },
+    {
+      "id": "G10",
+      "title": "Viewer: static, no backend, slider, severity slider, GT toggle, table, gallery",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "Static viewer files present (index.html, app.js, styles.css)",
+          "value": 1,
+          "op": "==",
+          "threshold": 1,
+          "unit": "",
+          "passed": true
+        },
+        {
+          "name": "Sample manifest with rendered scenes present",
+          "value": 10,
+          "op": ">",
+          "threshold": 0,
+          "unit": "scenes",
+          "passed": true
+        }
+      ],
+      "detail": "Viewer is static; 10 sample scenes in manifest."
+    }
+  ],
+  "samples": {
+    "manifest_present": true,
+    "num_scenes": 10
+  }
+}
