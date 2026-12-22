@@ -29,7 +29,7 @@
   ],
   "models": {
     "a1": "A1 released SegFormer-B0",
-    "a4": "A4 weather aug + distillation"
+    "a4": "WeatherSeg-B0 (A4 weather aug + distillation)"
   },
   "sweep": {
     "scenes": [
@@ -1152,7 +1152,7 @@
         "image_id": "8dd5f9b7-00000000",
         "slice": "low_light",
         "category": "low_light_win",
-        "note": "Low-light frame where A4 road IoU is +57.1 points vs A1 (77.2 vs 20.1).",
+        "note": "Low-light frame where WeatherSeg-B0 road IoU is +57.1 points vs A1 (77.2 vs 20.1).",
         "files": {
           "rgb": "bdd100k/low_light_win_00291/rgb.jpg",
           "gt": "bdd100k/low_light_win_00291/gt.png",
@@ -1176,7 +1176,7 @@
         "image_id": "972dccc9-00000000",
         "slice": "low_light",
         "category": "low_light_win",
-        "note": "Low-light frame where A4 road IoU is +29.9 points vs A1 (71.7 vs 41.8).",
+        "note": "Low-light frame where WeatherSeg-B0 road IoU is +29.9 points vs A1 (71.7 vs 41.8).",
         "files": {
           "rgb": "bdd100k/low_light_win_00437/rgb.jpg",
           "gt": "bdd100k/low_light_win_00437/gt.png",
@@ -1200,7 +1200,7 @@
         "image_id": "879b4c0b-95afdfcf",
         "slice": "low_light",
         "category": "low_light_win",
-        "note": "Low-light frame where A4 road IoU is +26.0 points vs A1 (63.6 vs 37.6).",
+        "note": "Low-light frame where WeatherSeg-B0 road IoU is +26.0 points vs A1 (63.6 vs 37.6).",
         "files": {
           "rgb": "bdd100k/low_light_win_00176/rgb.jpg",
           "gt": "bdd100k/low_light_win_00176/gt.png",
@@ -1224,7 +1224,7 @@
         "image_id": "8b4c6631-b27e8388",
         "slice": "low_light",
         "category": "low_light_win",
-        "note": "Low-light frame where A4 road IoU is +22.3 points vs A1 (87.9 vs 65.6).",
+        "note": "Low-light frame where WeatherSeg-B0 road IoU is +22.3 points vs A1 (87.9 vs 65.6).",
         "files": {
           "rgb": "bdd100k/low_light_win_00231/rgb.jpg",
           "gt": "bdd100k/low_light_win_00231/gt.png",
@@ -1248,7 +1248,7 @@
         "image_id": "96dd1db0-e186788a",
         "slice": "daytime",
         "category": "a4_failure",
-        "note": "Failure case: A4 road IoU is 2.0, 8.6 points below A1 on this daytime frame.",
+        "note": "Failure case: WeatherSeg-B0 road IoU is 2.0, 8.6 points below A1 on this daytime frame.",
         "files": {
           "rgb": "bdd100k/a4_failure_00432/rgb.jpg",
           "gt": "bdd100k/a4_failure_00432/gt.png",
@@ -1272,7 +1272,7 @@
         "image_id": "8b29a9bc-dbbec50c",
         "slice": "daytime",
         "category": "a4_failure",
-        "note": "Failure case: A4 road IoU is 6.1, 7.9 points below A1 on this daytime frame.",
+        "note": "Failure case: WeatherSeg-B0 road IoU is 6.1, 7.9 points below A1 on this daytime frame.",
         "files": {
           "rgb": "bdd100k/a4_failure_00226/rgb.jpg",
           "gt": "bdd100k/a4_failure_00226/gt.png",
@@ -1296,7 +1296,7 @@
         "image_id": "7d6eb8b3-208131ff",
         "slice": "daytime",
         "category": "a4_failure",
-        "note": "Failure case: A4 road IoU is 32.6, 7.6 points below A1 on this daytime frame.",
+        "note": "Failure case: WeatherSeg-B0 road IoU is 32.6, 7.6 points below A1 on this daytime frame.",
         "files": {
           "rgb": "bdd100k/a4_failure_00010/rgb.jpg",
           "gt": "bdd100k/a4_failure_00010/gt.png",

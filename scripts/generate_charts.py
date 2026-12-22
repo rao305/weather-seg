@@ -70,6 +70,14 @@ def _style() -> Any:
     return plt
 
 
+DISPLAY_NAMES = {"A4": "WeatherSeg-B0"}
+
+
+def _display(mid: str) -> str:
+    """Display name for an ablation or baseline ID (A4 is shown as WeatherSeg-B0)."""
+    return DISPLAY_NAMES.get(mid, mid)
+
+
 def _models(bundle: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {m["id"]: m for m in bundle["models"]}
 
@@ -122,7 +130,7 @@ def pareto_bdd100k(plt: Any, bundle: dict[str, Any], out_dirs: list[Path]) -> li
                 continue
             x, y = m.get("params"), _get(m, *path)
             if x is None or y is None:
-                missing.append(m["short"])
+                missing.append(_display(mid) if mid == "A4" else m["short"])
                 continue
             highlight = mid == "A4"
             ax.scatter(
@@ -136,10 +144,11 @@ def pareto_bdd100k(plt: Any, bundle: dict[str, Any], out_dirs: list[Path]) -> li
                 zorder=4 if highlight else 3,
             )
             # A1-A4 share a parameter count, so fan their labels out vertically.
-            offsets = {"A1": (10, -12), "A2": (-12, -4), "A3": (-12, 2), "A4": (12, -3)}
+            # WeatherSeg-B0 is longer than "A4", so it sits above-right of its star.
+            offsets = {"A1": (10, -12), "A2": (-12, -4), "A3": (-12, 2), "A4": (10, 11)}
             dx, dy = offsets.get(mid, (9, -4))
             ax.annotate(
-                m["short"],
+                _display(mid) if mid == "A4" else m["short"],
                 (x / 1e6, y),
                 xytext=(dx, dy),
                 textcoords="offset points",
@@ -193,7 +202,7 @@ def pareto_bdd100k(plt: Any, bundle: dict[str, Any], out_dirs: list[Path]) -> li
             ax.text(
                 0.04,
                 0.95,
-                f"A4 vs A1: {best - base:+.2f} {label}\nat {xm:.1f}M params",
+                f"WeatherSeg-B0 vs A1: {best - base:+.2f} {label}\nat {xm:.1f}M params",
                 transform=ax.transAxes,
                 va="top",
                 fontsize=9.5,
@@ -226,7 +235,7 @@ def ablation_progression(plt: Any, bundle: dict[str, Any], out_dirs: list[Path])
             pos = x[j] + (i - 1.5) * width
             value = _get(m, *path)
             if value is None:
-                pending.append(f"{mid} {label.splitlines()[0].lower()}")
+                pending.append(f"{_display(mid)} {label.splitlines()[0].lower()}")
                 ax.text(
                     pos,
                     1.5,
@@ -255,7 +264,7 @@ def ablation_progression(plt: Any, bundle: dict[str, Any], out_dirs: list[Path])
     ax.set_ylabel("IoU (%)")
     ax.set_ylim(0, 100)
     ax.grid(True, axis="y")
-    ax.set_title("Ablation progression: A1 to A4", pad=30)
+    ax.set_title("Ablation progression: A1 to WeatherSeg-B0 (A4)", pad=30)
     n = _sweep_n(bundle)
     if n:
         ax.set_xlabel(f"Synthetic sweep scored on n={n} images per condition and severity")
@@ -291,7 +300,7 @@ def weather_severity_curves(plt: Any, bundle: dict[str, Any], out_dirs: list[Pat
                 _get(m, "weather_sweep", "conditions", cond, sev, "miou") for sev in SEVERITIES
             ]
             if not sweep or not sweep.get("complete") or any(v is None for v in ys):
-                missing.append(m["short"])
+                missing.append(_display(mid) if mid == "A4" else m["short"])
                 continue
             any_sweep = True
             highlight = mid == "A4"
@@ -444,7 +453,7 @@ def latency_tradeoff(plt: Any, bundle: dict[str, Any], out_dirs: list[Path]) -> 
     )
     subtitle = f" ({'; '.join(devices)})" if devices else ""
     fig.suptitle(
-        "A4 latency: PyTorch vs ONNX Runtime, 1024x1024 window" + subtitle,
+        "WeatherSeg-B0 latency: PyTorch vs ONNX Runtime, 1024x1024 window" + subtitle,
         fontsize=13,
         fontweight="bold",
     )

@@ -176,16 +176,16 @@ def failure_note(rec: dict[str, Any]) -> str:
     light = "low-light" if rec["slice"] == "low_light" else "daytime"
     if rec["category"] == "low_light_win":
         return (
-            f"{light.capitalize()} frame where A4 road IoU is {delta:+.1f} points vs A1 "
+            f"{light.capitalize()} frame where WeatherSeg-B0 road IoU is {delta:+.1f} points vs A1 "
             f"({rec['a4']['road_iou']:.1f} vs {rec['a1']['road_iou']:.1f})."
         )
     if delta < 0:
         return (
-            f"Failure case: A4 road IoU is {rec['a4']['road_iou']:.1f}, "
+            f"Failure case: WeatherSeg-B0 road IoU is {rec['a4']['road_iou']:.1f}, "
             f"{-delta:.1f} points below A1 on this {light} frame."
         )
     return (
-        f"Failure case: A4 road IoU stays low at {rec['a4']['road_iou']:.1f} "
+        f"Failure case: WeatherSeg-B0 road IoU stays low at {rec['a4']['road_iou']:.1f} "
         f"on this {light} frame (A1: {rec['a1']['road_iou']:.1f})."
     )
 
@@ -327,7 +327,10 @@ def main(argv: list[str] | None = None) -> None:
             "severities": [
                 {"name": s, "level": SEVERITY_LEVELS[s]} for s in ("clean", *SWEEP_SEVERITIES)
             ],
-            "models": {"a1": "A1 released SegFormer-B0", "a4": "A4 weather aug + distillation"},
+            "models": {
+                "a1": "A1 released SegFormer-B0",
+                "a4": "WeatherSeg-B0 (A4 weather aug + distillation)",
+            },
         }
     )
 

@@ -80,8 +80,8 @@ MODELS: list[dict[str, Any]] = [
     },
     {
         "id": "A4",
-        "label": "A4: B0 weather aug + B5 distillation",
-        "short": "A4",
+        "label": "WeatherSeg-B0 (A4): weather aug + B5 distillation",
+        "short": "WeatherSeg-B0",
         "family": "SegFormer",
         "base_model": "segformer_b0",
         "description": (
@@ -100,7 +100,7 @@ MODELS: list[dict[str, Any]] = [
         "short": "B5",
         "family": "SegFormer",
         "base_model": "segformer_b5",
-        "description": "Released nvidia/segformer-b5-finetuned-cityscapes-1024-1024 (A4's teacher).",
+        "description": "Released nvidia/segformer-b5-finetuned-cityscapes-1024-1024 (WeatherSeg-B0's teacher).",
         "training": "None (released checkpoint)",
         "clean_files": ["day1/segformer_b5_cityscapes_clean.json"],
         "bdd_files": ["day2/bdd100k/segformer_b5_bdd100k_val.json"],

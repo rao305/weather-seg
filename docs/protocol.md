@@ -50,6 +50,7 @@ Because `BDD100K-Period-Classification` val metadata has 0/1,000 ID overlap with
 - `A2`: SegFormer-B0 fine-tuned on Cityscapes without weather augmentation.
 - `A3`: SegFormer-B0 fine-tuned on Cityscapes with adverse-weather augmentation.
 - `A4`: SegFormer-B0 fine-tuned with adverse-weather augmentation + clean-to-weather logit distillation from frozen `SegFormer-B5`.
+  - Display name: `A4` is the final ablation stage and is shown as **WeatherSeg-B0** in the README, figures, and viewer. The gate definitions below are unchanged.
 - Large open-source baselines (evaluated as-is): `SegFormer-B5` (~84.6M), `Mask2Former Swin-L` (~216M), `EoMT-Large` (~319M).
 
 ## 6. Frozen Evaluation Gates (G0–G10)

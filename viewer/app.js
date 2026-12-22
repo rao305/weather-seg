@@ -38,7 +38,7 @@
     A1: "A1 (Baseline B0)",
     A2: "A2 (B0 fine-tuned)",
     A3: "A3 (B0 + weather aug)",
-    A4: "A4 (Hardened B0 + B5 distill)",
+    A4: "WeatherSeg-B0 (hardened B0 + B5 distill)",
     segformer_b5: "SegFormer-B5",
     mask2former_swin_l: "Mask2Former Swin-L",
     eomt_large: "EoMT-Large",
@@ -114,6 +114,11 @@
     return (state.bundle && state.bundle.models.find((m) => m.id === id)) || null;
   }
 
+  // Gate text in results.json uses the ablation ID A4; show the display name instead.
+  function displayText(text) {
+    return String(text || "").replace(/\bA4\b/g, "WeatherSeg-B0");
+  }
+
   function shortName(id) {
     return MODEL_SHORT[id] || id;
   }
@@ -142,28 +147,28 @@
       {
         label: "BDD100K low-light road IoU",
         value: diff(["bdd100k", "low_light", "road_iou"]),
-        detail: "A4 vs released B0 (A1), darkest 20% of BDD100K val",
+        detail: "WeatherSeg-B0 vs released B0 (A1), darkest 20% of BDD100K val",
         highlight: true,
       },
       {
         label: "BDD100K overall mIoU",
         value: diff(["bdd100k", "overall", "miou"]),
-        detail: "A4 vs A1, zero-shot BDD100K val",
+        detail: "WeatherSeg-B0 vs A1, zero-shot BDD100K val",
       },
       {
         label: "BDD100K overall road IoU",
         value: diff(["bdd100k", "overall", "road_iou"]),
-        detail: "A4 vs A1 (gate G2 target +3.0)",
+        detail: "WeatherSeg-B0 vs A1 (gate G2 target +3.0)",
       },
       {
         label: "Clean Cityscapes mIoU",
         value: diff(["clean_cityscapes", "miou"]),
-        detail: "A4 vs A1 (gate G4 allows down to -1.5)",
+        detail: "WeatherSeg-B0 vs A1 (gate G4 allows down to -1.5)",
       },
       {
         label: "Synthetic sweep mean mIoU",
         value: diff(["weather_sweep", "mean_miou"]),
-        detail: "A4 vs A1 (gate G2 target +5.0)",
+        detail: "WeatherSeg-B0 vs A1 (gate G2 target +5.0)",
       },
     ];
     cards.forEach((c) => {
@@ -489,7 +494,7 @@
         el("div", {}, [
           el("strong", { text: "Sample scenes not rendered yet" }),
           el("span", {
-            text: "Qualitative frames (inputs, ground truth, and A1/A4 predictions) will appear here once viewer/assets/samples/manifest.json and its images are added. The controls are wired up and need no code change.",
+            text: "Qualitative frames (inputs, ground truth, and A1/WeatherSeg-B0 predictions) will appear here once viewer/assets/samples/manifest.json and its images are added. The controls are wired up and need no code change.",
           }),
         ])
       );
@@ -754,7 +759,7 @@
     $("table-footnote").textContent =
       "Best value per column is highlighted. Sweep condition columns average the mild, moderate, and severe cells." +
       (n.length ? " Synthetic sweep scored on n=" + n.join(", ") + " Cityscapes val images per cell." : "") +
-      " ONNX size and latency are reported for A4, the exported model; other models show \u2013.";
+      " ONNX size and latency are reported for WeatherSeg-B0, the exported model; other models show \u2013.";
   }
 
   function bindTableControls() {
@@ -795,7 +800,7 @@
         el("div", { class: "gallery-empty" }, [
           el("strong", { text: "Gallery samples not rendered yet." }),
           el("p", {
-            text: "Once viewer/assets/samples/manifest.json lists scenes tagged \"win\" or \"failure\", BDD100K low-light wins and A4 failure cases appear here with their notes.",
+            text: "Once viewer/assets/samples/manifest.json lists scenes tagged \"win\" or \"failure\", BDD100K low-light wins and WeatherSeg-B0 failure cases appear here with their notes.",
           }),
         ])
       );
@@ -811,7 +816,7 @@
         el("div", { class: "gallery-images" }, [
           frameThumb(frame, "image", "Input"),
           frameThumb(frame, "A1", "A1"),
-          frameThumb(frame, "A4", "A4"),
+          frameThumb(frame, "A4", "WeatherSeg-B0"),
         ]),
         el("div", { class: "gallery-body" }, [
           el("span", { class: "badge " + s.gallery, text: s.gallery === "win" ? "Low-light win" : "Failure case" }),
@@ -883,15 +888,15 @@
         const mark = c.passed === true ? "pass" : c.passed === false ? "fail" : "pending";
         const val = c.value === null || c.value === undefined ? "pending" : String(c.value);
         checks.appendChild(
-          el("li", { class: mark, text: c.name + ": " + val + " (requires " + c.op + " " + c.threshold + (c.unit ? " " + c.unit : "") + ")" })
+          el("li", { class: mark, text: displayText(c.name) + ": " + val + " (requires " + c.op + " " + c.threshold + (c.unit ? " " + c.unit : "") + ")" })
         );
       });
       tbody.appendChild(
         el("tr", {}, [
           el("td", { class: "gate-id", text: g.id }),
-          el("td", { text: g.title }),
+          el("td", { text: displayText(g.title) }),
           el("td", {}, [el("span", { class: "status " + g.status, text: g.status })]),
-          el("td", {}, [g.detail || "", (g.checks || []).length ? checks : null]),
+          el("td", {}, [displayText(g.detail), (g.checks || []).length ? checks : null]),
         ])
       );
     });
@@ -903,7 +908,7 @@
     root.replaceChildren();
     [
       ["pareto_bdd100k", "Parameter count vs zero-shot BDD100K accuracy"],
-      ["ablation_progression", "Ablation progression A1 to A4"],
+      ["ablation_progression", "Ablation progression A1 to WeatherSeg-B0"],
       ["weather_severity_curves", "Synthetic weather severity curves"],
       ["latency_tradeoff", "Latency and FPS: PyTorch vs ONNX Runtime"],
     ].forEach(([name, caption]) => {
