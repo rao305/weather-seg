@@ -19,10 +19,14 @@ from weather_seg.export import (
     export_fp32_onnx,
     quantize_onnx_static_int8,
 )
-from weather_seg.models import load_segmentation_model, normalize_rgb_to_tensor
+from weather_seg.models import (
+    load_checkpoint_into_wrapper,
+    load_segmentation_model,
+    normalize_rgb_to_tensor,
+)
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Export SegFormer-B0 checkpoint to FP32/FP16/INT8 ONNX."
     )
@@ -38,7 +42,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--input-size", type=int, default=1024)
     parser.add_argument("--opset", type=int, default=17)
     parser.add_argument("--no-keep-layernorm-fp32", action="store_true")
-    return parser.parse_args()
+    parser.add_argument(
+        "--prefix",
+        type=str,
+        default="b0_hardened",
+        help="Output file prefix: <prefix>_fp32.onnx, <prefix>_fp16.onnx, <prefix>_int8.onnx.",
+    )
+    return parser.parse_args(argv)
 
 
 def _build_calibration_inputs(
@@ -65,28 +75,27 @@ def _build_calibration_inputs(
     return inputs
 
 
-def main() -> None:
-    args = parse_args()
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
     model = load_segmentation_model("segformer_b0", device="cpu")
     if args.checkpoint is not None:
-        state = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
-        model.load_state_dict(state)
+        load_checkpoint_into_wrapper(model, args.checkpoint, map_location="cpu")
     model.eval()
 
     shape = (1, 3, args.input_size, args.input_size)
     fp32_path = export_fp32_onnx(
         model,
-        args.output_dir / "b0_hardened_fp32.onnx",
+        args.output_dir / f"{args.prefix}_fp32.onnx",
         input_shape=shape,
         opset_version=args.opset,
     )
-    fp16_path = convert_onnx_to_fp16(fp32_path, args.output_dir / "b0_hardened_fp16.onnx")
+    fp16_path = convert_onnx_to_fp16(fp32_path, args.output_dir / f"{args.prefix}_fp16.onnx")
     calib = _build_calibration_inputs(args.calib_data_dir, args.calib_samples, args.input_size)
     int8_path = quantize_onnx_static_int8(
         fp32_path,
-        args.output_dir / "b0_hardened_int8.onnx",
+        args.output_dir / f"{args.prefix}_int8.onnx",
         calibration_inputs=calib,
         keep_layernorm_fp32=not args.no_keep_layernorm_fp32,
     )
@@ -96,7 +105,7 @@ def main() -> None:
         pt_logits = model(torch.from_numpy(sample)).numpy()
 
     parity: dict[str, dict[str, float]] = {}
-    for label, onnx_file in (("fp32", fp32_path), ("int8", int8_path)):
+    for label, onnx_file in (("fp32", fp32_path), ("fp16", fp16_path), ("int8", int8_path)):
         sess = ort.InferenceSession(str(onnx_file), providers=["CPUExecutionProvider"])
         ox_logits = sess.run(None, {"pixel_values": sample})[0]
         parity[label] = check_onnx_parity(pt_logits, ox_logits)
@@ -107,6 +116,17 @@ def main() -> None:
             "fp32_path": str(fp32_path),
             "fp16_path": str(fp16_path),
             "int8_path": str(int8_path),
+            "checkpoint": args.checkpoint,
+            "input_shape": list(shape),
+            "calibration": {
+                "source": str(args.calib_data_dir) if args.calib_data_dir else "random_normal",
+                "num_samples": len(calib),
+            },
+            "onnx_checker": {"fp32": "passed", "fp16": "passed", "int8": "passed"},
+            "size_mb": {
+                label: round(path.stat().st_size / (1024.0 * 1024.0), 3)
+                for label, path in (("fp32", fp32_path), ("fp16", fp16_path), ("int8", int8_path))
+            },
             "parity_cpu": parity,
         },
     )

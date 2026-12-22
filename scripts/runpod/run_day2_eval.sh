@@ -7,6 +7,7 @@
 #   DATASETS="bdd100k cityscapes_sweep"  which evaluations to run
 #   SWEEP_MAX_IMAGES=""                  deterministic strided sweep subset (default: all 500)
 #   SWEEP_CONDITIONS=""                  e.g. "fog night" to split the sweep into chunks
+#   SWEEP_CACHE_DIR=""                   directory of cached sweep PNGs (see precache_weather_sweep.py)
 #   WINDOW_BATCH_SIZE=6
 set -euo pipefail
 
@@ -26,6 +27,7 @@ DATASETS="${DATASETS:-bdd100k cityscapes_sweep}"
 WINDOW_BATCH_SIZE="${WINDOW_BATCH_SIZE:-6}"
 SWEEP_MAX_IMAGES="${SWEEP_MAX_IMAGES:-}"
 SWEEP_CONDITIONS="${SWEEP_CONDITIONS:-}"
+SWEEP_CACHE_DIR="${SWEEP_CACHE_DIR:-}"
 SLICES_JSON="${DATA_ROOT}/bdd100k_luminance_slices.json"
 
 mkdir -p "${OUT_DIR}"
@@ -75,6 +77,9 @@ for NAME in ${MODELS}; do
         if [ -n "${SWEEP_MAX_IMAGES}" ]; then
           SWEEP_ARGS+=(--sweep-max-images "${SWEEP_MAX_IMAGES}")
           SUFFIX="_n${SWEEP_MAX_IMAGES}"
+        fi
+        if [ -n "${SWEEP_CACHE_DIR}" ]; then
+          SWEEP_ARGS+=(--sweep-cache-dir "${SWEEP_CACHE_DIR}")
         fi
         if [ -n "${SWEEP_CONDITIONS}" ]; then
           # shellcheck disable=SC2206

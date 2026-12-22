@@ -14,7 +14,11 @@ from typing import Any
 import numpy as np
 import torch
 
-from weather_seg.augment import SWEEP_CONDITIONS, apply_severity_corruption
+from weather_seg.augment import SWEEP_CONDITIONS
+from weather_seg.augment.sweep_cache import (
+    check_or_write_cache_meta,
+    load_or_generate_sweep_image,
+)
 from weather_seg.data import (
     ACDCDataset,
     BDD100KDataset,
@@ -110,6 +114,36 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=Path,
         default=None,
         help="Frozen bdd100k_luminance_slices.json; recomputed from images when omitted.",
+    )
+    parser.add_argument(
+        "--sweep-cache-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Directory of cached sweep PNGs (<dir>/<condition>_s<level>/<idx:05d>.png). "
+            "Cached images are loaded as-is; missing ones are generated and saved losslessly."
+        ),
+    )
+    parser.add_argument(
+        "--onnx-path",
+        type=Path,
+        default=None,
+        help="Score an exported ONNX model (FP32/FP16/INT8) with ONNX Runtime instead of PyTorch.",
+    )
+    parser.add_argument(
+        "--onnx-provider",
+        type=str,
+        default=None,
+        help=(
+            "ONNX Runtime provider (default: CUDAExecutionProvider when --device is cuda "
+            "and it is available, else CPUExecutionProvider)."
+        ),
+    )
+    parser.add_argument(
+        "--onnx-threads",
+        type=int,
+        default=0,
+        help="ONNX Runtime intra-op threads (0 = runtime default).",
     )
     parser.add_argument(
         "--prefetch",
@@ -236,6 +270,45 @@ class WindowPredictor:
         return np.concatenate(outputs, axis=0)
 
 
+class OnnxWindowPredictor:
+    """Sliding-window predictor backed by an ONNX Runtime session (batch-1 export)."""
+
+    def __init__(self, onnx_path: Path, provider: str, num_threads: int = 0) -> None:
+        import onnxruntime as ort
+
+        options = ort.SessionOptions()
+        if num_threads > 0:
+            options.intra_op_num_threads = num_threads
+        self.session = ort.InferenceSession(
+            str(onnx_path), sess_options=options, providers=[provider]
+        )
+        self.provider = self.session.get_providers()[0]
+        self.input_name = self.session.get_inputs()[0].name
+        self.window_batch_size = 1
+
+    def _run(self, crop: np.ndarray) -> np.ndarray:
+        tensor = normalize_rgb_to_tensor(crop).numpy().astype(np.float32)
+        logits = self.session.run(None, {self.input_name: tensor})[0]
+        return np.asarray(logits, dtype=np.float32)
+
+    def predict_single(self, crop: np.ndarray) -> np.ndarray:
+        return self._run(crop)[0]
+
+    def predict_batch(self, crops: list[np.ndarray]) -> np.ndarray:
+        return np.concatenate([self._run(crop) for crop in crops], axis=0)
+
+
+def resolve_onnx_provider(requested: str | None, device: str) -> str:
+    if requested:
+        return requested
+    if device.startswith("cuda"):
+        import onnxruntime as ort
+
+        if "CUDAExecutionProvider" in ort.get_available_providers():
+            return "CUDAExecutionProvider"
+    return "CPUExecutionProvider"
+
+
 def prefetch_samples(
     loaders: list[Any],
     depth: int,
@@ -269,13 +342,26 @@ def main(argv: list[str] | None = None) -> None:
         return
 
     start_time = time.perf_counter()
-    wrapper = load_segmentation_model(args.model, device=args.device)
-    if args.checkpoint is not None:
-        load_checkpoint_into_wrapper(wrapper, args.checkpoint, map_location=args.device)
-    wrapper.eval()
-
-    amp_dtype = resolve_amp_dtype(args.amp, args.device)
-    predictor = WindowPredictor(wrapper, args.device, amp_dtype, args.window_batch_size)
+    runtime_info: dict[str, Any]
+    if args.onnx_path is not None:
+        if args.checkpoint is not None:
+            raise ValueError("--checkpoint cannot be combined with --onnx-path")
+        provider = resolve_onnx_provider(args.onnx_provider, args.device)
+        predictor: Any = OnnxWindowPredictor(args.onnx_path, provider, args.onnx_threads)
+        amp_dtype = None
+        runtime_info = {
+            "runtime": "onnxruntime",
+            "onnx_path": str(args.onnx_path),
+            "provider": predictor.provider,
+        }
+    else:
+        wrapper = load_segmentation_model(args.model, device=args.device)
+        if args.checkpoint is not None:
+            load_checkpoint_into_wrapper(wrapper, args.checkpoint, map_location=args.device)
+        wrapper.eval()
+        amp_dtype = resolve_amp_dtype(args.amp, args.device)
+        predictor = WindowPredictor(wrapper, args.device, amp_dtype, args.window_batch_size)
+        runtime_info = {"runtime": "pytorch"}
     explicit_indices = load_subset_indices(args.subset_indices)
 
     def infer(image: np.ndarray) -> np.ndarray:
@@ -292,7 +378,7 @@ def main(argv: list[str] | None = None) -> None:
     report: dict[str, Any] = {
         "model": args.model,
         "checkpoint": args.checkpoint,
-        "param_count": count_parameters(wrapper),
+        "param_count": None if args.onnx_path is not None else count_parameters(wrapper),
         "dataset": args.dataset,
         "window_size": args.window_size,
         "stride": args.stride,
@@ -327,6 +413,12 @@ def main(argv: list[str] | None = None) -> None:
         conditions = args.sweep_conditions or list(SWEEP_CONDITIONS)
         severities = args.sweep_severities or list(SWEEP_SEVERITIES)
         report["sweep_seed"] = args.sweep_seed
+        if args.sweep_cache_dir is not None:
+            check_or_write_cache_meta(
+                args.sweep_cache_dir,
+                {"sweep_seed": args.sweep_seed, "split": args.split, "num_total": len(ds)},
+            )
+            report["sweep_cache_dir"] = str(args.sweep_cache_dir)
         sweep_results: dict[str, dict[str, Any]] = {}
         all_mious: list[float] = []
         for cond in conditions:
@@ -336,8 +428,13 @@ def main(argv: list[str] | None = None) -> None:
 
                 def load_corrupted(i: int, cond: str = cond, sev: str = sev) -> tuple[Any, ...]:
                     sample = ds[i]
-                    corrupted = apply_severity_corruption(
-                        sample.image, condition=cond, severity=sev, seed=args.sweep_seed + i
+                    corrupted = load_or_generate_sweep_image(
+                        sample.image,
+                        condition=cond,
+                        severity=sev,
+                        seed=args.sweep_seed + i,
+                        sample_idx=i,
+                        cache_dir=args.sweep_cache_dir,
                     )
                     return sample, corrupted, sample.mask
 
@@ -408,8 +505,9 @@ def main(argv: list[str] | None = None) -> None:
         }
 
     report["inference"] = {
+        **runtime_info,
         "amp": amp_name(amp_dtype),
-        "window_batch_size": args.window_batch_size,
+        "window_batch_size": 1 if args.onnx_path is not None else args.window_batch_size,
         "final_window_batch_size": predictor.window_batch_size,
         "elapsed_seconds": round(time.perf_counter() - start_time, 2),
     }
