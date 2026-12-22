@@ -1,0 +1,992 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-22T04:25:29Z",
+  "sources": [
+    "day1/eomt_large_cityscapes_clean.json",
+    "day1/mask2former_swin_l_cityscapes_clean.json",
+    "day1/segformer_b0_cityscapes_clean.json",
+    "day1/segformer_b5_cityscapes_clean.json",
+    "day2/A2_cityscapes_clean.json",
+    "day2/A3_cityscapes_clean.json",
+    "day2/A4_cityscapes_clean.json",
+    "day2/bdd100k/A1_bdd100k_val.json",
+    "day2/bdd100k/A2_bdd100k_val.json",
+    "day2/bdd100k/A3_bdd100k_val.json",
+    "day2/bdd100k/A4_bdd100k_val.json",
+    "day2/bdd100k/eomt_large_bdd100k_val.json",
+    "day2/bdd100k/mask2former_swin_l_bdd100k_val.json",
+    "day2/bdd100k/segformer_b5_bdd100k_val.json",
+    "day2/weather_sweep/A1_cityscapes_sweep_n100.json"
+  ],
+  "pending": [
+    "A2 synthetic weather sweep",
+    "A3 synthetic weather sweep",
+    "A4 synthetic weather sweep",
+    "segformer_b5 synthetic weather sweep",
+    "mask2former_swin_l synthetic weather sweep",
+    "eomt_large synthetic weather sweep",
+    "latency pytorch_gpu_fp32",
+    "latency pytorch_cpu_fp32",
+    "latency onnx_gpu_fp16",
+    "latency onnx_cpu_int8"
+  ],
+  "protocol": {
+    "sweep_conditions": [
+      "fog",
+      "night",
+      "rain",
+      "snow",
+      "glare"
+    ],
+    "sweep_severities": {
+      "mild": 1,
+      "moderate": 3,
+      "severe": 5
+    },
+    "sweep_images_per_cell": [
+      100
+    ],
+    "low_light_slice": "darkest 20% of BDD100K val by mean BT.601 luminance",
+    "published_clean_miou": {
+      "segformer_b0": {
+        "miou": 76.2,
+        "source": "SegFormer paper (arXiv:2105.15203), Table 1, Cityscapes val"
+      },
+      "segformer_b5": {
+        "miou": 82.4,
+        "source": "SegFormer paper (arXiv:2105.15203), Table 1, Cityscapes val"
+      },
+      "mask2former_swin_l": {
+        "miou": 83.3,
+        "source": "Mask2Former model zoo, Cityscapes semantic, Swin-L (IN21k)"
+      },
+      "eomt_large": {
+        "miou": 84.2,
+        "source": "EoMT paper (arXiv:2503.19108), Table 5, ViT-L, 1024"
+      }
+    }
+  },
+  "models": [
+    {
+      "id": "A1",
+      "label": "A1: Released SegFormer-B0",
+      "short": "A1 B0",
+      "family": "SegFormer",
+      "base_model": "segformer_b0",
+      "description": "Released nvidia/segformer-b0-finetuned-cityscapes-1024-1024, evaluated as-is.",
+      "training": "None (released checkpoint)",
+      "params": 3719027,
+      "clean_cityscapes": {
+        "miou": 76.1902,
+        "road_iou": 97.9955,
+        "road_sidewalk_iou": 98.5986,
+        "num_images": 500,
+        "source": "day1/segformer_b0_cityscapes_clean.json",
+        "amp": "fp32"
+      },
+      "bdd100k": {
+        "overall": {
+          "miou": 43.0353,
+          "road_iou": 85.8674,
+          "road_sidewalk_iou": 88.3972,
+          "num_images": 1000
+        },
+        "low_light": {
+          "miou": 33.4437,
+          "road_iou": 81.9065,
+          "road_sidewalk_iou": 85.796,
+          "num_images": 200
+        },
+        "daytime": {
+          "miou": 45.2234,
+          "road_iou": 86.8023,
+          "road_sidewalk_iou": 89.019,
+          "num_images": 800
+        },
+        "source": "day2/bdd100k/A1_bdd100k_val.json"
+      },
+      "weather_sweep": {
+        "source": "day2/weather_sweep/A1_cityscapes_sweep_n100.json",
+        "complete": true,
+        "num_images": 100,
+        "num_total": 500,
+        "sweep_seed": 2026,
+        "mean_miou": 49.1317,
+        "conditions": {
+          "fog": {
+            "mild": {
+              "miou": 30.5849,
+              "road_iou": 35.8471,
+              "road_sidewalk_iou": 49.0048,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 20.3512,
+              "road_iou": 1.2009,
+              "road_sidewalk_iou": 9.8905,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 11.3744,
+              "road_iou": 0.0922,
+              "road_sidewalk_iou": 2.253,
+              "num_images": 100
+            },
+            "mean_miou": 20.7702
+          },
+          "night": {
+            "mild": {
+              "miou": 38.7563,
+              "road_iou": 81.8633,
+              "road_sidewalk_iou": 87.0635,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 12.3078,
+              "road_iou": 46.3297,
+              "road_sidewalk_iou": 52.6402,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 6.4251,
+              "road_iou": 40.8189,
+              "road_sidewalk_iou": 46.693,
+              "num_images": 100
+            },
+            "mean_miou": 19.1631
+          },
+          "rain": {
+            "mild": {
+              "miou": 73.4957,
+              "road_iou": 97.9434,
+              "road_sidewalk_iou": 98.4804,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 70.1365,
+              "road_iou": 96.9002,
+              "road_sidewalk_iou": 97.9475,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 60.3278,
+              "road_iou": 93.4417,
+              "road_sidewalk_iou": 95.1353,
+              "num_images": 100
+            },
+            "mean_miou": 67.9867
+          },
+          "snow": {
+            "mild": {
+              "miou": 72.4178,
+              "road_iou": 97.1481,
+              "road_sidewalk_iou": 98.4084,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 71.3334,
+              "road_iou": 96.8916,
+              "road_sidewalk_iou": 98.1766,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 69.6734,
+              "road_iou": 96.0513,
+              "road_sidewalk_iou": 97.7118,
+              "num_images": 100
+            },
+            "mean_miou": 71.1415
+          },
+          "glare": {
+            "mild": {
+              "miou": 71.3157,
+              "road_iou": 97.5344,
+              "road_sidewalk_iou": 98.2233,
+              "num_images": 100
+            },
+            "moderate": {
+              "miou": 68.2023,
+              "road_iou": 96.7884,
+              "road_sidewalk_iou": 97.5586,
+              "num_images": 100
+            },
+            "severe": {
+              "miou": 60.2738,
+              "road_iou": 93.7444,
+              "road_sidewalk_iou": 95.304,
+              "num_images": 100
+            },
+            "mean_miou": 66.5973
+          }
+        },
+        "drop_vs_clean": {
+          "clean_score": 76.1902,
+          "adverse_score": 49.1317,
+          "absolute_drop": 27.0585,
+          "relative_drop_pct": 35.5144
+        }
+      },
+      "weather_sweep_drop": {
+        "clean_score": 76.1902,
+        "adverse_score": 49.1317,
+        "absolute_drop": 27.0585,
+        "relative_drop_pct": 35.5144
+      },
+      "bdd_shift_drop": {
+        "clean_score": 76.1902,
+        "adverse_score": 43.0353,
+        "absolute_drop": 33.1549,
+        "relative_drop_pct": 43.516
+      },
+      "training_run": null
+    },
+    {
+      "id": "A2",
+      "label": "A2: B0 fine-tuned, no weather aug",
+      "short": "A2",
+      "family": "SegFormer",
+      "base_model": "segformer_b0",
+      "description": "SegFormer-B0 fine-tuned on Cityscapes train with standard augmentation only.",
+      "training": "Cityscapes fine-tune, no adverse-weather augmentation",
+      "params": 3719027,
+      "clean_cityscapes": {
+        "miou": 76.3107,
+        "road_iou": 98.1229,
+        "road_sidewalk_iou": 98.6118,
+        "num_images": 500,
+        "source": "day2/A2_cityscapes_clean.json",
+        "amp": "bf16"
+      },
+      "bdd100k": {
+        "overall": {
+          "miou": 42.8013,
+          "road_iou": 86.7747,
+          "road_sidewalk_iou": 89.2048,
+          "num_images": 1000
+        },
+        "low_light": {
+          "miou": 32.8768,
+          "road_iou": 82.3737,
+          "road_sidewalk_iou": 85.5666,
+          "num_images": 200
+        },
+        "daytime": {
+          "miou": 45.2179,
+          "road_iou": 87.8199,
+          "road_sidewalk_iou": 90.0793,
+          "num_images": 800
+        },
+        "source": "day2/bdd100k/A2_bdd100k_val.json"
+      },
+      "weather_sweep": null,
+      "weather_sweep_drop": null,
+      "bdd_shift_drop": {
+        "clean_score": 76.3107,
+        "adverse_score": 42.8013,
+        "absolute_drop": 33.5094,
+        "relative_drop_pct": 43.9118
+      },
+      "training_run": {
+        "source": "day2/A2_train_metrics.json",
+        "ablation": "no_aug",
+        "epochs": 10,
+        "best_dev_miou": 51.4947,
+        "history": [
+          {
+            "epoch": 1,
+            "dev_miou": null
+          },
+          {
+            "epoch": 2,
+            "dev_miou": null
+          },
+          {
+            "epoch": 3,
+            "dev_miou": null
+          },
+          {
+            "epoch": 4,
+            "dev_miou": null
+          },
+          {
+            "epoch": 5,
+            "dev_miou": null
+          },
+          {
+            "epoch": 6,
+            "dev_miou": null
+          },
+          {
+            "epoch": 7,
+            "dev_miou": null
+          },
+          {
+            "epoch": 8,
+            "dev_miou": null
+          },
+          {
+            "epoch": 9,
+            "dev_miou": null
+          },
+          {
+            "epoch": 10,
+            "dev_miou": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "A3",
+      "label": "A3: B0 fine-tuned + weather aug",
+      "short": "A3",
+      "family": "SegFormer",
+      "base_model": "segformer_b0",
+      "description": "SegFormer-B0 fine-tuned on Cityscapes train with adverse-weather augmentation.",
+      "training": "Cityscapes fine-tune + adverse-weather augmentation",
+      "params": 3719027,
+      "clean_cityscapes": {
+        "miou": 75.3544,
+        "road_iou": 98.0765,
+        "road_sidewalk_iou": 98.5953,
+        "num_images": 500,
+        "source": "day2/A3_cityscapes_clean.json",
+        "amp": "bf16"
+      },
+      "bdd100k": {
+        "overall": {
+          "miou": 46.4456,
+          "road_iou": 87.6519,
+          "road_sidewalk_iou": 90.3969,
+          "num_images": 1000
+        },
+        "low_light": {
+          "miou": 37.631,
+          "road_iou": 86.8898,
+          "road_sidewalk_iou": 89.597,
+          "num_images": 200
+        },
+        "daytime": {
+          "miou": 47.9251,
+          "road_iou": 87.8318,
+          "road_sidewalk_iou": 90.5885,
+          "num_images": 800
+        },
+        "source": "day2/bdd100k/A3_bdd100k_val.json"
+      },
+      "weather_sweep": null,
+      "weather_sweep_drop": null,
+      "bdd_shift_drop": {
+        "clean_score": 75.3544,
+        "adverse_score": 46.4456,
+        "absolute_drop": 28.9088,
+        "relative_drop_pct": 38.3638
+      },
+      "training_run": {
+        "source": "day2/A3_train_metrics.json",
+        "ablation": "weather_aug",
+        "epochs": 10,
+        "best_dev_miou": 66.4327,
+        "history": [
+          {
+            "epoch": 1,
+            "dev_miou": null
+          },
+          {
+            "epoch": 2,
+            "dev_miou": null
+          },
+          {
+            "epoch": 3,
+            "dev_miou": null
+          },
+          {
+            "epoch": 4,
+            "dev_miou": null
+          },
+          {
+            "epoch": 5,
+            "dev_miou": null
+          },
+          {
+            "epoch": 6,
+            "dev_miou": null
+          },
+          {
+            "epoch": 7,
+            "dev_miou": null
+          },
+          {
+            "epoch": 8,
+            "dev_miou": null
+          },
+          {
+            "epoch": 9,
+            "dev_miou": null
+          },
+          {
+            "epoch": 10,
+            "dev_miou": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "A4",
+      "label": "A4: B0 weather aug + B5 distillation",
+      "short": "A4",
+      "family": "SegFormer",
+      "base_model": "segformer_b0",
+      "description": "SegFormer-B0 fine-tuned with adverse-weather augmentation and clean-to-weather logit distillation from a frozen SegFormer-B5 teacher.",
+      "training": "Cityscapes fine-tune + adverse-weather augmentation + B5 distillation",
+      "params": 3719027,
+      "clean_cityscapes": {
+        "miou": 75.3202,
+        "road_iou": 98.0015,
+        "road_sidewalk_iou": 98.5707,
+        "num_images": 500,
+        "source": "day2/A4_cityscapes_clean.json",
+        "amp": "bf16"
+      },
+      "bdd100k": {
+        "overall": {
+          "miou": 46.7297,
+          "road_iou": 88.124,
+          "road_sidewalk_iou": 90.3347,
+          "num_images": 1000
+        },
+        "low_light": {
+          "miou": 38.4189,
+          "road_iou": 87.5932,
+          "road_sidewalk_iou": 89.6852,
+          "num_images": 200
+        },
+        "daytime": {
+          "miou": 48.1673,
+          "road_iou": 88.2496,
+          "road_sidewalk_iou": 90.4903,
+          "num_images": 800
+        },
+        "source": "day2/bdd100k/A4_bdd100k_val.json"
+      },
+      "weather_sweep": null,
+      "weather_sweep_drop": null,
+      "bdd_shift_drop": {
+        "clean_score": 75.3202,
+        "adverse_score": 46.7297,
+        "absolute_drop": 28.5905,
+        "relative_drop_pct": 37.9586
+      },
+      "training_run": {
+        "source": "day2/A4_train_metrics.json",
+        "ablation": "weather_aug_distill",
+        "epochs": 10,
+        "best_dev_miou": 66.5046,
+        "history": [
+          {
+            "epoch": 1,
+            "dev_miou": null
+          },
+          {
+            "epoch": 2,
+            "dev_miou": null
+          },
+          {
+            "epoch": 3,
+            "dev_miou": null
+          },
+          {
+            "epoch": 4,
+            "dev_miou": null
+          },
+          {
+            "epoch": 5,
+            "dev_miou": null
+          },
+          {
+            "epoch": 6,
+            "dev_miou": null
+          },
+          {
+            "epoch": 7,
+            "dev_miou": null
+          },
+          {
+            "epoch": 8,
+            "dev_miou": null
+          },
+          {
+            "epoch": 9,
+            "dev_miou": null
+          },
+          {
+            "epoch": 10,
+            "dev_miou": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "segformer_b5",
+      "label": "SegFormer-B5",
+      "short": "B5",
+      "family": "SegFormer",
+      "base_model": "segformer_b5",
+      "description": "Released nvidia/segformer-b5-finetuned-cityscapes-1024-1024 (A4's teacher).",
+      "training": "None (released checkpoint)",
+      "params": 84607955,
+      "clean_cityscapes": {
+        "miou": 82.2175,
+        "road_iou": 98.4232,
+        "road_sidewalk_iou": 98.7852,
+        "num_images": 500,
+        "source": "day1/segformer_b5_cityscapes_clean.json",
+        "amp": "fp32"
+      },
+      "bdd100k": {
+        "overall": {
+          "miou": 54.1807,
+          "road_iou": 92.4585,
+          "road_sidewalk_iou": 93.7649,
+          "num_images": 1000
+        },
+        "low_light": {
+          "miou": 44.9468,
+          "road_iou": 91.2141,
+          "road_sidewalk_iou": 93.1882,
+          "num_images": 200
+        },
+        "daytime": {
+          "miou": 55.4675,
+          "road_iou": 92.7517,
+          "road_sidewalk_iou": 93.9016,
+          "num_images": 800
+        },
+        "source": "day2/bdd100k/segformer_b5_bdd100k_val.json"
+      },
+      "weather_sweep": null,
+      "weather_sweep_drop": null,
+      "bdd_shift_drop": {
+        "clean_score": 82.2175,
+        "adverse_score": 54.1807,
+        "absolute_drop": 28.0368,
+        "relative_drop_pct": 34.1008
+      },
+      "training_run": null
+    },
+    {
+      "id": "mask2former_swin_l",
+      "label": "Mask2Former Swin-L",
+      "short": "M2F-L",
+      "family": "Mask2Former",
+      "base_model": "mask2former_swin_l",
+      "description": "Released facebook/mask2former-swin-large-cityscapes-semantic, evaluated as-is.",
+      "training": "None (released checkpoint)",
+      "params": 215455112,
+      "clean_cityscapes": {
+        "miou": 83.1043,
+        "road_iou": 98.6599,
+        "road_sidewalk_iou": 98.8901,
+        "num_images": 500,
+        "source": "day1/mask2former_swin_l_cityscapes_clean.json",
+        "amp": "fp32"
+      },
+      "bdd100k": {
+        "overall": {
+          "miou": 57.8327,
+          "road_iou": 93.7743,
+          "road_sidewalk_iou": 94.7162,
+          "num_images": 1000
+        },
+        "low_light": {
+          "miou": 49.0513,
+          "road_iou": 93.3779,
+          "road_sidewalk_iou": 93.9349,
+          "num_images": 200
+        },
+        "daytime": {
+          "miou": 58.9352,
+          "road_iou": 93.8678,
+          "road_sidewalk_iou": 94.9041,
+          "num_images": 800
+        },
+        "source": "day2/bdd100k/mask2former_swin_l_bdd100k_val.json"
+      },
+      "weather_sweep": null,
+      "weather_sweep_drop": null,
+      "bdd_shift_drop": {
+        "clean_score": 83.1043,
+        "adverse_score": 57.8327,
+        "absolute_drop": 25.2716,
+        "relative_drop_pct": 30.4095
+      },
+      "training_run": null
+    },
+    {
+      "id": "eomt_large",
+      "label": "EoMT-Large",
+      "short": "EoMT-L",
+      "family": "EoMT",
+      "base_model": "eomt_large",
+      "description": "Released tue-mps/cityscapes_semantic_eomt_large_1024, evaluated as-is.",
+      "training": "None (released checkpoint)",
+      "params": 319032340,
+      "clean_cityscapes": {
+        "miou": 84.1588,
+        "road_iou": 98.5119,
+        "road_sidewalk_iou": 98.8003,
+        "num_images": 500,
+        "source": "day1/eomt_large_cityscapes_clean.json",
+        "amp": "fp32"
+      },
+      "bdd100k": {
+        "overall": {
+          "miou": 65.786,
+          "road_iou": 95.5474,
+          "road_sidewalk_iou": 96.2828,
+          "num_images": 1000
+        },
+        "low_light": {
+          "miou": 58.5023,
+          "road_iou": 95.3942,
+          "road_sidewalk_iou": 96.1972,
+          "num_images": 200
+        },
+        "daytime": {
+          "miou": 65.947,
+          "road_iou": 95.5836,
+          "road_sidewalk_iou": 96.3033,
+          "num_images": 800
+        },
+        "source": "day2/bdd100k/eomt_large_bdd100k_val.json"
+      },
+      "weather_sweep": null,
+      "weather_sweep_drop": null,
+      "bdd_shift_drop": {
+        "clean_score": 84.1588,
+        "adverse_score": 65.786,
+        "absolute_drop": 18.3728,
+        "relative_drop_pct": 21.8311
+      },
+      "training_run": null
+    }
+  ],
+  "efficiency": {
+    "model": "A4",
+    "export_summary": null,
+    "sizes_mb": {
+      "fp16_mb": null,
+      "int8_mb": null,
+      "onnx_cpu_fp32_mb": null
+    },
+    "latency": {
+      "pytorch_gpu_fp32": null,
+      "pytorch_cpu_fp32": null,
+      "onnx_gpu_fp16": null,
+      "onnx_cpu_int8": null,
+      "onnx_cpu_fp32": null,
+      "onnx_gpu_fp32": null
+    },
+    "onnx_evals": {
+      "fp16_cityscapes": null,
+      "fp16_bdd100k": null,
+      "int8_cityscapes": null,
+      "int8_bdd100k": null,
+      "int8_sweep": null,
+      "fp32_sweep": null
+    },
+    "parity_metrics": null
+  },
+  "gates": [
+    {
+      "id": "G0",
+      "title": "Protocol sanity: released checkpoints within 1.0 mIoU of published clean scores",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "A1 clean mIoU minus published 76.2",
+          "value": -0.0098,
+          "op": "abs<=",
+          "threshold": 1.0,
+          "unit": "pts",
+          "passed": true
+        },
+        {
+          "name": "segformer_b5 clean mIoU minus published 82.4",
+          "value": -0.1825,
+          "op": "abs<=",
+          "threshold": 1.0,
+          "unit": "pts",
+          "passed": true
+        },
+        {
+          "name": "mask2former_swin_l clean mIoU minus published 83.3",
+          "value": -0.1957,
+          "op": "abs<=",
+          "threshold": 1.0,
+          "unit": "pts",
+          "passed": true
+        },
+        {
+          "name": "eomt_large clean mIoU minus published 84.2",
+          "value": -0.0412,
+          "op": "abs<=",
+          "threshold": 1.0,
+          "unit": "pts",
+          "passed": true
+        }
+      ],
+      "detail": "A1 -0.01; segformer_b5 -0.18; mask2former_swin_l -0.20; eomt_large -0.04"
+    },
+    {
+      "id": "G1",
+      "title": "Label handling: Cityscapes labelIds mapped to trainIds; BDD100K trainIds validated",
+      "status": "manual",
+      "checks": [],
+      "detail": "Covered by the loader unit tests in tests/test_data.py (run in CI), not by result JSONs."
+    },
+    {
+      "id": "G2",
+      "title": "Gain over released B0",
+      "status": "fail",
+      "checks": [
+        {
+          "name": "BDD100K overall road IoU gain (A4 - A1)",
+          "value": 2.2566,
+          "op": ">=",
+          "threshold": 3.0,
+          "unit": "pts",
+          "passed": false
+        },
+        {
+          "name": "BDD100K overall mIoU gain (A4 - A1)",
+          "value": 3.6944,
+          "op": ">=",
+          "threshold": 2.0,
+          "unit": "pts",
+          "passed": true
+        },
+        {
+          "name": "BDD100K low-light road IoU change (A4 - A1)",
+          "value": 5.6867,
+          "op": ">=",
+          "threshold": 0.0,
+          "unit": "pts",
+          "passed": true
+        },
+        {
+          "name": "BDD100K low-light mIoU change (A4 - A1)",
+          "value": 4.9752,
+          "op": ">=",
+          "threshold": 0.0,
+          "unit": "pts",
+          "passed": true
+        },
+        {
+          "name": "Mean synthetic sweep mIoU gain (A4 - A1)",
+          "value": null,
+          "op": ">=",
+          "threshold": 5.0,
+          "unit": "pts",
+          "passed": null
+        }
+      ],
+      "detail": "BDD100K road IoU +2.26 (target +3.0), mIoU +3.69 (target +2.0); low-light road IoU +5.69, low-light mIoU +4.98; sweep mean pending (target +5.0)."
+    },
+    {
+      "id": "G3",
+      "title": "Weather augmentation matters",
+      "status": "pending",
+      "checks": [
+        {
+          "name": "Sweep mean mIoU (A3 - A2)",
+          "value": null,
+          "op": ">",
+          "threshold": 0.0,
+          "unit": "pts",
+          "passed": null
+        },
+        {
+          "name": "Sweep mean mIoU (A4 - A2)",
+          "value": null,
+          "op": ">",
+          "threshold": 0.0,
+          "unit": "pts",
+          "passed": null
+        }
+      ],
+      "detail": "A3 - A2 pending, A4 - A2 pending sweep mean mIoU. BDD100K overall mIoU: A2 42.80, A3 46.45, A4 46.73."
+    },
+    {
+      "id": "G4",
+      "title": "Clean regression cap: A4 within 1.5 mIoU of A1 on clean Cityscapes val",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "Clean Cityscapes mIoU (A4 - A1)",
+          "value": -0.87,
+          "op": ">=",
+          "threshold": -1.5,
+          "unit": "pts",
+          "passed": true
+        }
+      ],
+      "detail": "A4 75.32 vs A1 76.19: -0.87."
+    },
+    {
+      "id": "G5",
+      "title": "Robustness drop smaller for A4 than A1",
+      "status": "pending",
+      "checks": [
+        {
+          "name": "Relative sweep drop, A1 minus A4 (positive means A4 drops less)",
+          "value": null,
+          "op": ">",
+          "threshold": 0.0,
+          "unit": "%",
+          "passed": null
+        },
+        {
+          "name": "Relative BDD100K shift drop, A1 minus A4 (positive means A4 drops less)",
+          "value": 5.5574,
+          "op": ">",
+          "threshold": 0.0,
+          "unit": "%",
+          "passed": true
+        }
+      ],
+      "detail": "Sweep relative drop A1 35.51% vs A4 pending%; Cityscapes-to-BDD100K relative drop A1 43.52% vs A4 37.96%."
+    },
+    {
+      "id": "G6",
+      "title": "ONNX FP16 parity within 0.2 mIoU of PyTorch A4",
+      "status": "pending",
+      "checks": [
+        {
+          "name": "FP16 minus PyTorch A4 clean Cityscapes mIoU",
+          "value": null,
+          "op": "abs<=",
+          "threshold": 0.2,
+          "unit": "pts",
+          "passed": null
+        },
+        {
+          "name": "FP16 minus PyTorch A4 BDD100K mIoU",
+          "value": null,
+          "op": "abs<=",
+          "threshold": 0.2,
+          "unit": "pts",
+          "passed": null
+        }
+      ],
+      "detail": "Cityscapes pending, BDD100K pending."
+    },
+    {
+      "id": "G7",
+      "title": "ONNX INT8 parity within 1.0 of FP32 A4",
+      "status": "pending",
+      "checks": [
+        {
+          "name": "INT8 minus FP32 A4 BDD100K road IoU",
+          "value": null,
+          "op": "abs<=",
+          "threshold": 1.0,
+          "unit": "pts",
+          "passed": null
+        },
+        {
+          "name": "INT8 minus FP32 A4 BDD100K mIoU",
+          "value": null,
+          "op": "abs<=",
+          "threshold": 1.0,
+          "unit": "pts",
+          "passed": null
+        },
+        {
+          "name": "INT8 minus FP32 A4 mean sweep mIoU",
+          "value": null,
+          "op": "abs<=",
+          "threshold": 1.0,
+          "unit": "pts",
+          "passed": null
+        }
+      ],
+      "detail": "BDD100K road pending, mIoU pending, sweep pending."
+    },
+    {
+      "id": "G8",
+      "title": "Export speed: INT8 CPU faster than PyTorch CPU; FP16 GPU no slower than PyTorch GPU",
+      "status": "pending",
+      "checks": [
+        {
+          "name": "CPU: PyTorch FP32 p50 minus INT8 ONNX Runtime p50 (must be > 0)",
+          "value": null,
+          "op": ">",
+          "threshold": 0.0,
+          "unit": "ms",
+          "passed": null
+        },
+        {
+          "name": "GPU: FP16 ONNX Runtime p50 minus PyTorch FP32 p50 (must be <= 0)",
+          "value": null,
+          "op": "<=",
+          "threshold": 0.0,
+          "unit": "ms",
+          "passed": null
+        }
+      ],
+      "detail": "CPU p50 PyTorch pending ms vs INT8 ORT pending ms; GPU p50 PyTorch pending ms vs FP16 ORT pending ms."
+    },
+    {
+      "id": "G9",
+      "title": "Honesty: README reports every model and failed gate",
+      "status": "fail",
+      "checks": [
+        {
+          "name": "README mentions all seven models",
+          "value": 7,
+          "op": "==",
+          "threshold": 7,
+          "unit": "models",
+          "passed": true
+        },
+        {
+          "name": "README names every failed gate",
+          "value": 0,
+          "op": "==",
+          "threshold": 1,
+          "unit": "gates",
+          "passed": false
+        }
+      ],
+      "detail": "README mentions all seven models. Failed gates: G2. Not named in README: G2."
+    },
+    {
+      "id": "G10",
+      "title": "Viewer: static, no backend, slider, severity slider, GT toggle, table, gallery",
+      "status": "pending",
+      "checks": [
+        {
+          "name": "Static viewer files present (index.html, app.js, styles.css)",
+          "value": 1,
+          "op": "==",
+          "threshold": 1,
+          "unit": "",
+          "passed": true
+        },
+        {
+          "name": "Sample manifest with rendered scenes present",
+          "value": 0,
+          "op": ">",
+          "threshold": 0,
+          "unit": "scenes",
+          "passed": null
+        }
+      ],
+      "detail": "Viewer is static; sample scenes not rendered yet."
+    }
+  ],
+  "samples": {
+    "manifest_present": true,
+    "num_scenes": 0
+  }
+}
