@@ -61,13 +61,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--full-frame-warmup",
         type=int,
-        default=10,
+        default=50,
         help="Warm-up frames for full_frame scope (each frame runs several windows).",
     )
     parser.add_argument(
         "--full-frame-runs",
         type=int,
-        default=50,
+        default=200,
         help="Timed frames for full_frame scope.",
     )
     parser.add_argument("--output", type=Path, required=True)
