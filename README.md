@@ -2,6 +2,8 @@
 
 WeatherSeg-B0 is a lightweight 3.7M-parameter road segmentation model trained to handle degraded visibility, with optimized ONNX inference for GPU and CPU. It is a SegFormer-B0 fine-tuned on Cityscapes with synthetic adverse-weather augmentation and clean-to-weather distillation from a frozen SegFormer-B5 teacher. On a 1,500-frame synthetic weather sweep it outperforms the 23x larger SegFormer-B5 on adverse-weather road segmentation (92.02% vs 85.15% road IoU), and the robustness transfers zero-shot to real US night driving on BDD100K, which was never used for training.
 
+![Cityscapes scene 27 from clear to severe fog: baseline SegFormer-B0 loses the road (road IoU 98.8% → 0.0%) while WeatherSeg-B0 keeps segmenting it (≈98%)](docs/figures/scene27_clear_to_severe_fog.gif)
+
 ## Visual demo
 
 ![Ground Truth, baseline SegFormer-B0, and WeatherSeg-B0 on a severe-fog Cityscapes frame and a real BDD100K night frame](docs/figures/showcase_before_after.jpg)
